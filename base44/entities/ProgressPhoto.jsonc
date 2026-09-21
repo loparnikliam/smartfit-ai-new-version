@@ -1,0 +1,44 @@
+{
+  "name": "ProgressPhoto",
+  "type": "object",
+  "properties": {
+    "photo_url": {
+      "type": "string",
+      "description": "URL of the uploaded progress photo"
+    },
+    "week_number": {
+      "type": "number",
+      "description": "Week number since first photo (0 = starting photo)"
+    },
+    "weight_at_time": {
+      "type": "number",
+      "description": "User's weight in kg at the time of photo"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional user notes for this photo"
+    },
+    "is_starting_photo": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this is the first/starting photo"
+    }
+  },
+  "required": [
+    "photo_url"
+  ],
+  "rls": {
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

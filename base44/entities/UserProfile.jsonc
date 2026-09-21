@@ -1,0 +1,203 @@
+{
+  "name": "UserProfile",
+  "type": "object",
+  "properties": {
+    "age": {
+      "type": "number",
+      "description": "User age"
+    },
+    "height": {
+      "type": "number",
+      "description": "Height in cm"
+    },
+    "weight": {
+      "type": "number",
+      "description": "Current weight in kg"
+    },
+    "starting_weight": {
+      "type": "number",
+      "description": "Weight at onboarding, never changes"
+    },
+    "goal_weight": {
+      "type": "number",
+      "description": "Target goal weight in kg"
+    },
+    "gender": {
+      "type": "string",
+      "enum": [
+        "male",
+        "female",
+        "other"
+      ]
+    },
+    "goal": {
+      "type": "string",
+      "enum": [
+        "lose_weight",
+        "gain_muscle",
+        "maintain",
+        "improve_fitness"
+      ]
+    },
+    "weekly_loss_kg": {
+      "type": "number",
+      "description": "Target weekly weight loss in kg (e.g. 0.5, 0.7, 1.0)",
+      "default": 0.7
+    },
+    "diet_type": {
+      "type": "string",
+      "enum": [
+        "standard",
+        "vegan",
+        "vegetarian",
+        "keto",
+        "high_protein",
+        "low_calorie"
+      ]
+    },
+    "allergies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Food allergies"
+    },
+    "activity_level": {
+      "type": "string",
+      "enum": [
+        "sedentary",
+        "lightly_active",
+        "moderately_active",
+        "very_active",
+        "extra_active"
+      ]
+    },
+    "training_location": {
+      "type": "string",
+      "enum": [
+        "Home",
+        "Gym",
+        "Both"
+      ],
+      "description": "Preferred training location. Home=bodyweight only, Gym=weights+machines, Both=mix",
+      "default": "Gym"
+    },
+    "daily_calorie_target": {
+      "type": "number",
+      "description": "Daily calorie goal"
+    },
+    "protein_target": {
+      "type": "number"
+    },
+    "carbs_target": {
+      "type": "number"
+    },
+    "fat_target": {
+      "type": "number"
+    },
+    "current_streak": {
+      "type": "number",
+      "default": 0
+    },
+    "longest_streak": {
+      "type": "number",
+      "default": 0
+    },
+    "last_active_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "onboarding_complete": {
+      "type": "boolean",
+      "default": false
+    },
+    "badges": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "total_workouts": {
+      "type": "number",
+      "default": 0
+    },
+    "units": {
+      "type": "string",
+      "enum": [
+        "metric",
+        "imperial"
+      ],
+      "default": "metric"
+    },
+    "email_consent": {
+      "type": "boolean",
+      "default": false,
+      "description": "User agreed to receive marketing emails"
+    },
+    "subscription": {
+      "type": "string",
+      "enum": [
+        "free",
+        "premium",
+        "trial"
+      ],
+      "default": "free",
+      "description": "Subscription tier"
+    },
+    "trial_start_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date when the free trial started"
+    },
+    "trial_reminder_sent": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the 1-day-before-expiry reminder was sent"
+    }
+  },
+  "required": [
+    "age",
+    "height",
+    "weight",
+    "goal"
+  ],
+  "rls": {
+    "create": {},
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "ceo & owner"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "ceo & owner"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "ceo & owner"
+          }
+        }
+      ]
+    }
+  }
+}

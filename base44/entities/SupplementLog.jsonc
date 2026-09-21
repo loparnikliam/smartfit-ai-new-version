@@ -1,0 +1,66 @@
+{
+  "name": "SupplementLog",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Supplement name"
+    },
+    "dose": {
+      "type": "string",
+      "description": "Recommended dose"
+    },
+    "frequency_type": {
+      "type": "string",
+      "enum": [
+        "daily",
+        "weekly",
+        "monthly",
+        "custom"
+      ],
+      "default": "daily",
+      "description": "Schedule frequency type"
+    },
+    "reminder_time": {
+      "type": "string",
+      "description": "Time for reminder e.g. 08:00"
+    },
+    "selected_days": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Weekday numbers 0=Sun,1=Mon...6=Sat (for weekly/custom)"
+    },
+    "day_of_month": {
+      "type": "number",
+      "description": "Day of month 1-31 (for monthly)"
+    },
+    "notification_ready": {
+      "type": "boolean",
+      "default": true,
+      "description": "Marks schedule as ready for native notification scheduling"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "rls": {
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}
