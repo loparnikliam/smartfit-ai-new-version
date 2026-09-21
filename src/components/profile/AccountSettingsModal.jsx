@@ -117,7 +117,7 @@ export default function AccountSettingsModal({ onClose, profile, user }) {
       onClick={onClose}
     >
       <div
-        style={{ background: 'white', borderRadius: '24px 24px 0 0', width: '100%', maxWidth: 480, maxHeight: '90vh', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}
+        style={{ borderRadius: '24px 24px 0 0', width: '100%', maxWidth: 480, maxHeight: '90vh', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}
         onClick={e => e.stopPropagation()}
         className="bg-background text-foreground"
       >

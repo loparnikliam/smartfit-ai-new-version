@@ -407,8 +407,8 @@ Return REALISTIC values. Do not return zeros.`,
       {showManualBarcode && (
         <div className="fixed inset-0 z-50 flex items-end justify-center">
           <div className="absolute inset-0 bg-black/50" onClick={() => setShowManualBarcode(false)} />
-          <div className="relative bg-white rounded-t-3xl w-full max-w-lg p-6 pb-10 z-10 shadow-2xl">
-            <h2 className="text-lg font-bold text-gray-900 mb-2">{t.enterBarcodeNumber || 'Enter Barcode Number'}</h2>
+          <div className="relative bg-background rounded-t-3xl w-full max-w-lg p-6 pb-10 z-10 shadow-2xl">
+            <h2 className="text-lg font-bold text-foreground mb-2">{t.enterBarcodeNumber || 'Enter Barcode Number'}</h2>
             <p className="text-sm text-gray-500 mb-4">{t.enterBarcodeDesc || 'Type the barcode digits shown under the barcode lines'}</p>
             <input
               type="number"
@@ -417,7 +417,7 @@ Return REALISTIC values. Do not return zeros.`,
               onChange={e => setManualBarcode(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleManualBarcodeSubmit()}
               placeholder="e.g. 8004030005051"
-              className="w-full h-12 px-4 rounded-xl border border-gray-200 text-gray-900 text-lg font-mono mb-4 focus:outline-none focus:ring-2 focus:ring-orange-400"
+              className="w-full h-12 px-4 rounded-xl border border-gray-200 text-foreground text-lg font-mono mb-4 focus:outline-none focus:ring-2 focus:ring-orange-400"
             />
             <div className="flex gap-3">
               <button onClick={() => setShowManualBarcode(false)}
@@ -439,17 +439,17 @@ Return REALISTIC values. Do not return zeros.`,
         <div className="fixed inset-0 z-50 flex items-end justify-center">
           <div className="absolute inset-0 bg-black/50"
             onClick={() => { if (!loading) resetSheet(); }} />
-          <div className="relative bg-white rounded-t-3xl w-full max-w-lg z-10 shadow-2xl max-h-[90vh] flex flex-col">
+          <div className="relative bg-background rounded-t-3xl w-full max-w-lg z-10 shadow-2xl max-h-[90vh] flex flex-col">
             {loading ? (
               <div className="flex flex-col items-center py-16 gap-4 px-6">
                 <Loader2 className="h-12 w-12 animate-spin text-orange-500" />
-                <p className="font-bold text-lg text-gray-900">{loadingMsg}</p>
+                <p className="font-bold text-lg text-foreground">{loadingMsg}</p>
                 <p className="text-sm text-gray-400">Please wait...</p>
               </div>
             ) : error ? (
               <div className="flex flex-col items-center py-16 gap-4 px-6">
                 <p className="text-4xl">😕</p>
-                <p className="font-bold text-lg text-gray-900 text-center">{error}</p>
+                <p className="font-bold text-lg text-foreground text-center">{error}</p>
                 <button onClick={resetSheet}
                   className="mt-2 px-6 py-3 rounded-2xl font-semibold text-white"
                   style={{ backgroundColor: '#111827' }}>
@@ -469,7 +469,7 @@ Return REALISTIC values. Do not return zeros.`,
                 <div className="p-6">
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex-1 pr-2">
-                    <h2 className="text-lg font-bold text-gray-900">{result.food_name}</h2>
+                    <h2 className="text-lg font-bold text-foreground">{result.food_name}</h2>
                     {result.brand && <p className="text-sm text-gray-500">{result.brand}</p>}
                     {(result.portion_description || result.serving_size) && (
                       <p className="text-sm text-orange-500 font-medium mt-0.5">
@@ -548,7 +548,7 @@ Return REALISTIC values. Do not return zeros.`,
               /* ── EDIT MODE ── */
               <div className="overflow-y-auto p-6 pb-10">
                 <div className="flex items-center justify-between mb-1">
-                  <h2 className="text-lg font-bold text-gray-900">Edit Details</h2>
+                  <h2 className="text-lg font-bold text-foreground">Edit Details</h2>
                   <button onClick={() => { setEditing(false); setEditForm(null); setError(null); }} className="p-1 text-gray-400">
                     <X className="h-5 w-5" />
                   </button>
@@ -561,7 +561,7 @@ Return REALISTIC values. Do not return zeros.`,
                   <input
                     value={editForm.food_name}
                     onChange={e => setEditForm(p => ({ ...p, food_name: e.target.value }))}
-                    className="w-full h-10 px-3 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+                    className="w-full h-10 px-3 rounded-xl border border-gray-200 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
                   />
                 </div>
 
@@ -572,7 +572,7 @@ Return REALISTIC values. Do not return zeros.`,
                     value={editForm.portion_description}
                     onChange={e => setEditForm(p => ({ ...p, portion_description: e.target.value }))}
                     placeholder="e.g. 1 slice (~150g)"
-                    className="w-full h-10 px-3 rounded-xl border border-gray-200 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+                    className="w-full h-10 px-3 rounded-xl border border-gray-200 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
                   />
                 </div>
 

@@ -104,7 +104,8 @@ export default function PaywallModal({ onClose, units = 'metric', profile }) {
     >
       <div
         onClick={e => e.stopPropagation()}
-        style={{ background: 'white', borderRadius: '24px 24px 0 0', width: '100%', maxWidth: '480px', maxHeight: '92vh', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}
+        className="bg-background text-foreground"
+        style={{ borderRadius: '24px 24px 0 0', width: '100%', maxWidth: '480px', maxHeight: '92vh', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}
       >
 
         {/* ── PLANS STEP ── */}
