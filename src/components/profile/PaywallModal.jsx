@@ -17,6 +17,25 @@ export default function PaywallModal({ onClose, units = 'metric', profile }) {
   const queryClient = useQueryClient();
   const { trialActive, trialExpired } = useSubscription(profile);
   const { t } = useLanguage();
+  const [purchaseError, setPurchaseError] = useState(null);
+
+  // Product IDs configured in App Store Connect — change these to match yours.
+  const IAP_PRODUCT_IDS = {
+    monthly: 'com.smartfitai.premium.monthly',
+    yearly: 'com.smartfitai.premium.yearly',
+  };
+
+  // Calls the native StoreKit bridge (Capacitor IAP plugin) to show Apple's
+  // payment sheet. Returns the base64 transaction receipt, or null if the
+  // user cancelled / the flow isn't available (e.g. web preview).
+  const initiateNativePurchase = async (productId) => {
+    if (!window.Capacitor?.isNative) return null;
+    const IAP = window.Capacitor.Plugins?.InAppPurchases || window.Capacitor.Plugins?.Purchases;
+    if (!IAP) throw new Error('In-app purchases not available');
+    const result = await IAP.purchase({ productId });
+    if (result.cancelled || result.success === false) return null;
+    return result.transaction?.receipt || result.receipt || result.transactionReceipt || null;
+  };
 
   const hasUsedTrial = !!profile?.trial_start_date;
 
@@ -65,27 +84,45 @@ export default function PaywallModal({ onClose, units = 'metric', profile }) {
 
   const handleConfirmTrial = async () => {
     setPurchasing(true);
-    if (profile?.id) {
-      const today = new Date().toISOString().slice(0, 10);
-      await base44.entities.UserProfile.update(profile.id, {
-        subscription: 'trial',
-        trial_start_date: today,
-        trial_reminder_sent: false,
-      });
-      queryClient.invalidateQueries({ queryKey: ['userProfile'] });
+    setPurchaseError(null);
+    try {
+      const receiptData = await initiateNativePurchase(IAP_PRODUCT_IDS.yearly);
+      if (!receiptData) { setPurchasing(false); return; }
+      const resp = await base44.functions.invoke('verifyAppleReceipt', { receiptData, isTrial: true });
+      if (resp.data?.success) {
+        queryClient.invalidateQueries({ queryKey: ['userProfile'] });
+        setPurchasing(false);
+        setStep('trial-success');
+      } else {
+        setPurchaseError(resp.data?.error || 'Verification failed');
+        setPurchasing(false);
+      }
+    } catch (err) {
+      setPurchaseError(err.message || 'Purchase failed. Please try again.');
+      setPurchasing(false);
     }
-    setPurchasing(false);
-    setStep('trial-success');
   };
 
   const handleConfirmPurchase = async () => {
     setPurchasing(true);
-    if (profile?.id) {
-      await base44.entities.UserProfile.update(profile.id, { subscription: 'premium' });
-      queryClient.invalidateQueries({ queryKey: ['userProfile'] });
+    setPurchaseError(null);
+    try {
+      const productId = plan === 'monthly' ? IAP_PRODUCT_IDS.monthly : IAP_PRODUCT_IDS.yearly;
+      const receiptData = await initiateNativePurchase(productId);
+      if (!receiptData) { setPurchasing(false); return; }
+      const resp = await base44.functions.invoke('verifyAppleReceipt', { receiptData, isTrial: false });
+      if (resp.data?.success) {
+        queryClient.invalidateQueries({ queryKey: ['userProfile'] });
+        setPurchasing(false);
+        setStep('success');
+      } else {
+        setPurchaseError(resp.data?.error || 'Verification failed');
+        setPurchasing(false);
+      }
+    } catch (err) {
+      setPurchaseError(err.message || 'Purchase failed. Please try again.');
+      setPurchasing(false);
     }
-    setPurchasing(false);
-    setStep('success');
   };
 
   const planLabelText = plan === 'monthly' ? (t.monthlyPlan || 'Monthly') : (t.yearlyPlan || 'Yearly');
@@ -248,6 +285,9 @@ export default function PaywallModal({ onClose, units = 'metric', profile }) {
                 </p>
               </div>
 
+              {purchaseError && (
+                <p style={{ fontSize: 13, color: '#dc2626', textAlign: 'center' }}>{purchaseError}</p>
+              )}
               <button onClick={handleConfirmTrial} disabled={purchasing}
                 style={{ width: '100%', padding: '16px', borderRadius: 16, border: 'none', cursor: purchasing ? 'not-allowed' : 'pointer', background: '#111', color: 'white', fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: purchasing ? 0.7 : 1 }}
               >
@@ -311,6 +351,9 @@ export default function PaywallModal({ onClose, units = 'metric', profile }) {
                 {t.subscriptionRenews || 'Subscription renews automatically. Cancel anytime in App Store / Google Play settings.'}
               </p>
 
+              {purchaseError && (
+                <p style={{ fontSize: 13, color: '#dc2626', textAlign: 'center' }}>{purchaseError}</p>
+              )}
               <button onClick={handleConfirmPurchase} disabled={purchasing}
                 style={{ width: '100%', padding: '16px', borderRadius: 16, border: 'none', cursor: purchasing ? 'not-allowed' : 'pointer', background: '#111', color: 'white', fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: purchasing ? 0.7 : 1 }}
               >
