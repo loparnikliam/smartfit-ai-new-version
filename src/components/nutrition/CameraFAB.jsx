@@ -417,16 +417,15 @@ Return REALISTIC values. Do not return zeros.`,
               onChange={e => setManualBarcode(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleManualBarcodeSubmit()}
               placeholder="e.g. 8004030005051"
-              className="w-full h-12 px-4 rounded-xl border border-gray-200 text-foreground text-lg font-mono mb-4 focus:outline-none focus:ring-2 focus:ring-orange-400"
+              className="w-full h-12 px-4 rounded-xl border border-input bg-input text-foreground text-lg font-mono mb-4 placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-orange-400"
             />
             <div className="flex gap-3">
               <button onClick={() => setShowManualBarcode(false)}
-                className="flex-1 py-3 rounded-xl border border-gray-200 text-gray-600 font-semibold">
+                className="flex-1 py-3 rounded-xl border border-border text-muted-foreground font-semibold">
                 {t.cancel || 'Cancel'}
               </button>
               <button onClick={handleManualBarcodeSubmit}
-                className="flex-1 py-3 rounded-xl font-semibold text-white"
-                style={{ backgroundColor: '#111827' }}>
+                className="flex-1 py-3 rounded-xl font-semibold bg-primary text-primary-foreground">
                 {t.lookUp || 'Look Up'}
               </button>
             </div>
@@ -451,8 +450,7 @@ Return REALISTIC values. Do not return zeros.`,
                 <p className="text-4xl">😕</p>
                 <p className="font-bold text-lg text-foreground text-center">{error}</p>
                 <button onClick={resetSheet}
-                  className="mt-2 px-6 py-3 rounded-2xl font-semibold text-white"
-                  style={{ backgroundColor: '#111827' }}>
+                  className="mt-2 px-6 py-3 rounded-2xl font-semibold bg-primary text-primary-foreground">
                   Try Again
                 </button>
               </div>
@@ -489,11 +487,11 @@ Return REALISTIC values. Do not return zeros.`,
 
                 {/* Ingredients */}
                 {result.ingredients && result.ingredients.length > 0 && (
-                  <div className="mb-3 bg-gray-50 rounded-xl p-3">
-                    <p className="text-xs font-semibold text-gray-600 mb-2">{t.ingredientsLabel || 'Ingredients'}</p>
+                  <div className="mb-3 bg-muted rounded-xl p-3">
+                    <p className="text-xs font-semibold text-muted-foreground mb-2">{t.ingredientsLabel || 'Ingredients'}</p>
                     <div className="flex flex-wrap gap-1.5">
                       {result.ingredients.map((ing, i) => (
-                        <span key={i} className="text-xs bg-white border border-gray-200 rounded-full px-2.5 py-1 text-gray-700">
+                        <span key={i} className="text-xs bg-background border border-border rounded-full px-2.5 py-1 text-foreground">
                           {ing.name}{ing.grams ? ` · ${ing.grams}g` : ''}
                         </span>
                       ))}
@@ -531,12 +529,11 @@ Return REALISTIC values. Do not return zeros.`,
 
                 <div className="flex gap-3">
                   <button onClick={handleStartEdit}
-                    className="flex-1 py-4 rounded-2xl font-semibold flex items-center justify-center gap-2 border border-gray-200 text-gray-700 active:scale-95 transition-transform">
+                    className="flex-1 py-4 rounded-2xl font-semibold flex items-center justify-center gap-2 border border-border text-foreground active:scale-95 transition-transform">
                     <Pencil className="h-4 w-4" /> {t.edit || 'Edit'}
                   </button>
                   <button onClick={handleLog} disabled={saved}
-                    className="flex-1 py-4 rounded-2xl font-semibold flex items-center justify-center gap-2 active:scale-95 transition-transform text-white"
-                    style={{ backgroundColor: '#111827' }}>
+                    className="flex-1 py-4 rounded-2xl font-semibold flex items-center justify-center gap-2 active:scale-95 transition-transform bg-primary text-primary-foreground">
                     {saved
                       ? <><Check className="h-5 w-5 text-green-400" /> {t.logged || 'Logged!'}</>
                       : <><Plus className="h-5 w-5" /> {t.logThisMeal || 'Log This Meal'}</>}
@@ -557,28 +554,27 @@ Return REALISTIC values. Do not return zeros.`,
 
                 {/* Food name */}
                 <div className="mb-3">
-                  <label className="text-xs font-medium text-gray-500 mb-1 block">Food name</label>
+                  <label className="text-xs font-medium text-muted-foreground mb-1 block">Food name</label>
                   <input
                     value={editForm.food_name}
                     onChange={e => setEditForm(p => ({ ...p, food_name: e.target.value }))}
-                    className="w-full h-10 px-3 rounded-xl border border-gray-200 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+                    className="w-full h-10 px-3 rounded-xl border border-input bg-input text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-orange-400"
                   />
                 </div>
 
                 {/* Portion description */}
                 <div className="mb-6">
-                  <label className="text-xs font-medium text-gray-500 mb-1 block">Portion size</label>
+                  <label className="text-xs font-medium text-muted-foreground mb-1 block">Portion size</label>
                   <input
                     value={editForm.portion_description}
                     onChange={e => setEditForm(p => ({ ...p, portion_description: e.target.value }))}
                     placeholder="e.g. 1 slice (~150g)"
-                    className="w-full h-10 px-3 rounded-xl border border-gray-200 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
+                    className="w-full h-10 px-3 rounded-xl border border-input bg-input text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-orange-400"
                   />
                 </div>
 
                 <button onClick={handleSaveEdit}
-                  className="w-full py-4 rounded-2xl font-semibold text-white flex items-center justify-center gap-2 active:scale-95 transition-transform"
-                  style={{ backgroundColor: '#111827' }}>
+                  className="w-full py-4 rounded-2xl font-semibold flex items-center justify-center gap-2 active:scale-95 transition-transform bg-primary text-primary-foreground">
                   <Sparkles className="h-5 w-5" /> Recalculate & Review
                 </button>
               </div>
