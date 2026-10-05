@@ -179,7 +179,7 @@ export default function PaywallModal({ onClose, units = 'metric', profile }) {
 
             <div style={{ padding: '20px 20px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
               {!hasUsedTrial && (
-                <div style={{ textAlign: 'center', fontSize: 11, color: '#aaa' }}>{t.orChoosePlan || 'or choose a paid plan'}</div>
+                <div style={{ textAlign: 'center', fontSize: 11, color: 'hsl(var(--muted-foreground))' }}>{t.orChoosePlan || 'or choose a paid plan'}</div>
               )}
 
               {[
@@ -188,48 +188,48 @@ export default function PaywallModal({ onClose, units = 'metric', profile }) {
                 { key: 'yearly',  label: t.yearlyPlan || 'Yearly',   sub: t.billedYearly || 'Billed once a year',  price: `${s}${p.yearly}`,  right: `${s}${yearlyPerMonth}/mo`, badge: `${t.save || 'Save'} ${savingsPct}%` },
               ].map(({ key, label, sub, price, right, badge }) => (
                 <button key={key} onClick={() => setPlan(key)}
-                  style={{ width: '100%', border: `2px solid ${plan === key ? '#111' : '#e5e7eb'}`, borderRadius: 16, padding: '14px 16px', background: plan === key ? 'rgba(249,115,22,0.06)' : 'white', cursor: 'pointer', textAlign: 'left', position: 'relative' }}
+                  style={{ width: '100%', border: `2px solid ${plan === key ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`, borderRadius: 16, padding: '14px 16px', background: plan === key ? 'hsl(var(--accent) / 0.08)' : 'hsl(var(--card))', cursor: 'pointer', textAlign: 'left', position: 'relative' }}
                 >
                   {badge && (
-                    <span style={{ position: 'absolute', top: -10, right: 12, background: '#111', color: 'white', fontSize: 11, fontWeight: 700, padding: '2px 10px', borderRadius: 99 }}>{badge}</span>
+                    <span style={{ position: 'absolute', top: -10, right: 12, background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', fontSize: 11, fontWeight: 700, padding: '2px 10px', borderRadius: 99 }}>{badge}</span>
                   )}
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div>
-                      <div style={{ fontSize: 15, fontWeight: 700, color: '#111' }}>{label}</div>
-                      <div style={{ fontSize: 12, color: '#888', marginTop: 2 }}>{sub}</div>
+                      <div style={{ fontSize: 15, fontWeight: 700, color: 'hsl(var(--foreground))' }}>{label}</div>
+                      <div style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))', marginTop: 2 }}>{sub}</div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontSize: 20, fontWeight: 800, color: '#111' }}>{price}</div>
-                      {right && <div style={{ fontSize: 11, color: '#888' }}>{right}</div>}
+                      <div style={{ fontSize: 20, fontWeight: 800, color: 'hsl(var(--foreground))' }}>{price}</div>
+                      {right && <div style={{ fontSize: 11, color: 'hsl(var(--muted-foreground))' }}>{right}</div>}
                     </div>
                   </div>
                 </button>
               ))}
 
-              <div style={{ background: '#f9fafb', borderRadius: 16, padding: '16px' }}>
-                <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, color: '#888', marginBottom: 8 }}>{t.freeIncludes || 'Free includes'}</div>
+              <div style={{ background: 'hsl(var(--muted))', borderRadius: 16, padding: '16px' }}>
+                <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, color: 'hsl(var(--muted-foreground))', marginBottom: 8 }}>{t.freeIncludes || 'Free includes'}</div>
                 {FREE_FEATURES.map(f => (
-                  <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#555', marginBottom: 6 }}>
-                    <Check size={13} color="#888" /> {f}
+                  <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'hsl(var(--muted-foreground))', marginBottom: 6 }}>
+                    <Check size={13} color="hsl(var(--muted-foreground))" /> {f}
                   </div>
                 ))}
-                <div style={{ borderTop: '1px solid #e5e7eb', margin: '12px 0' }} />
-                <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, color: '#111', marginBottom: 8 }}>{t.premiumAdds || 'Premium adds'}</div>
+                <div style={{ borderTop: '1px solid hsl(var(--border))', margin: '12px 0' }} />
+                <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, color: 'hsl(var(--foreground))', marginBottom: 8 }}>{t.premiumAdds || 'Premium adds'}</div>
                 {PREMIUM_FEATURES.map(f => (
-                  <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#111', fontWeight: 500, marginBottom: 6 }}>
-                    <Check size={13} color="#111" /> {f}
+                  <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'hsl(var(--foreground))', fontWeight: 500, marginBottom: 6 }}>
+                    <Check size={13} color="hsl(var(--foreground))" /> {f}
                   </div>
                 ))}
               </div>
 
-              <p style={{ textAlign: 'center', fontSize: 11, color: '#aaa' }}>{t.paymentsVia || 'Payments via App Store & Google Play. Cancel anytime.'}</p>
+              <p style={{ textAlign: 'center', fontSize: 11, color: 'hsl(var(--muted-foreground))' }}>{t.paymentsVia || 'Payments via App Store & Google Play. Cancel anytime.'}</p>
 
               <button onClick={handleGetPlan}
-                style={{ width: '100%', padding: '16px', borderRadius: 16, border: 'none', cursor: 'pointer', background: plan === 'free' ? '#f3f4f6' : '#111', color: plan === 'free' ? '#111' : 'white', fontSize: 16, fontWeight: 700 }}
+                style={{ width: '100%', padding: '16px', borderRadius: 16, border: 'none', cursor: 'pointer', background: plan === 'free' ? 'hsl(var(--secondary))' : 'hsl(var(--primary))', color: plan === 'free' ? 'hsl(var(--secondary-foreground))' : 'hsl(var(--primary-foreground))', fontSize: 16, fontWeight: 700 }}
               >
                 {plan === 'free' ? (t.continueWithFree || 'Continue with Free') : `${t.getPlan || 'Get'} ${planLabelText} ${t.planWord || 'Plan'}`}
               </button>
-              <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, color: '#aaa', padding: '4px' }}>
+              <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12, color: 'hsl(var(--muted-foreground))', padding: '4px' }}>
                 {t.maybeLater || 'Maybe later'}
               </button>
             </div>
@@ -254,33 +254,33 @@ export default function PaywallModal({ onClose, units = 'metric', profile }) {
             </div>
 
             <div style={{ padding: '24px 20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div style={{ background: '#f9fafb', borderRadius: 16, padding: 20 }}>
-                <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 16 }}>{t.howItWorks || 'How it works'}</div>
+              <div style={{ background: 'hsl(var(--muted))', borderRadius: 16, padding: 20 }}>
+                <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 16, color: 'hsl(var(--foreground))' }}>{t.howItWorks || 'How it works'}</div>
                 {trialSteps.map((item, i) => (
                   <div key={i} style={{ display: 'flex', gap: 12, marginBottom: i < 2 ? 16 : 0, alignItems: 'flex-start' }}>
-                    <div style={{ width: 32, height: 32, borderRadius: 10, background: i === 0 ? '#111' : '#e5e7eb', color: i === 0 ? 'white' : '#555', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 700, flexShrink: 0 }}>
+                    <div style={{ width: 32, height: 32, borderRadius: 10, background: i === 0 ? 'hsl(var(--primary))' : 'hsl(var(--background))', color: i === 0 ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 700, flexShrink: 0 }}>
                       {item.icon}
                     </div>
                     <div>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: '#111' }}>{item.day}</div>
-                      <div style={{ fontSize: 12, color: '#888', marginTop: 2 }}>{item.desc}</div>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: 'hsl(var(--foreground))' }}>{item.day}</div>
+                      <div style={{ fontSize: 12, color: 'hsl(var(--muted-foreground))', marginTop: 2 }}>{item.desc}</div>
                     </div>
                   </div>
                 ))}
               </div>
 
-              <div style={{ background: '#f9fafb', borderRadius: 16, padding: 20 }}>
-                <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>{t.youllUnlock || "You'll unlock"}</div>
+              <div style={{ background: 'hsl(var(--muted))', borderRadius: 16, padding: 20 }}>
+                <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 12, color: 'hsl(var(--foreground))' }}>{t.youllUnlock || "You'll unlock"}</div>
                 {PREMIUM_FEATURES.map(f => (
-                  <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#111', fontWeight: 500, marginBottom: 8 }}>
-                    <Check size={14} color="#111" /> {f}
+                  <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'hsl(var(--foreground))', fontWeight: 500, marginBottom: 8 }}>
+                    <Check size={14} color="hsl(var(--foreground))" /> {f}
                   </div>
                 ))}
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', background: '#f0fdf4', borderRadius: 12, border: '1px solid #bbf7d0' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 16px', background: 'hsl(var(--muted))', borderRadius: 12, border: '1px solid hsl(var(--border))' }}>
                 <Shield size={18} color="#16a34a" style={{ flexShrink: 0 }} />
-                <p style={{ fontSize: 12, color: '#15803d', fontWeight: 500, lineHeight: 1.5 }}>
+                <p style={{ fontSize: 12, color: 'hsl(var(--foreground))', fontWeight: 500, lineHeight: 1.5 }}>
                   {t.cancelGuarantee || 'Cancel anytime before Day 7 to avoid being charged. Manage in App Store or Google Play settings.'}
                 </p>
               </div>
@@ -289,13 +289,13 @@ export default function PaywallModal({ onClose, units = 'metric', profile }) {
                 <p style={{ fontSize: 13, color: '#dc2626', textAlign: 'center' }}>{purchaseError}</p>
               )}
               <button onClick={handleConfirmTrial} disabled={purchasing}
-                style={{ width: '100%', padding: '16px', borderRadius: 16, border: 'none', cursor: purchasing ? 'not-allowed' : 'pointer', background: '#111', color: 'white', fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: purchasing ? 0.7 : 1 }}
+                style={{ width: '100%', padding: '16px', borderRadius: 16, border: 'none', cursor: purchasing ? 'not-allowed' : 'pointer', background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: purchasing ? 0.7 : 1 }}
               >
                 {purchasing && <Loader2 size={18} style={{ animation: 'spin 1s linear infinite' }} />}
                 {purchasing ? (t.activating || 'Activating...') : `${t.startFreeTrial || 'Start Free Trial'} — ${s}0.00 ${t.today || 'today'}`}
               </button>
 
-              <p style={{ textAlign: 'center', fontSize: 10, color: '#bbb' }}>
+              <p style={{ textAlign: 'center', fontSize: 10, color: 'hsl(var(--muted-foreground))' }}>
                 {(t.autoChargeNotice || 'After 7 days, you will be automatically charged {price}/month unless you cancel before then.').replace('{price}', `${s}${p.monthly}`)}
               </p>
             </div>
@@ -320,34 +320,34 @@ export default function PaywallModal({ onClose, units = 'metric', profile }) {
             </div>
 
             <div style={{ padding: '24px 20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div style={{ background: '#f9fafb', borderRadius: 16, padding: 20 }}>
-                <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>SmartFit AI {planLabelText}</div>
-                <div style={{ fontSize: 13, color: '#888', marginBottom: 16 }}>{t.everythingInFree || 'Everything in Free, plus:'}</div>
+              <div style={{ background: 'hsl(var(--muted))', borderRadius: 16, padding: 20 }}>
+                <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4, color: 'hsl(var(--foreground))' }}>SmartFit AI {planLabelText}</div>
+                <div style={{ fontSize: 13, color: 'hsl(var(--muted-foreground))', marginBottom: 16 }}>{t.everythingInFree || 'Everything in Free, plus:'}</div>
                 {PREMIUM_FEATURES.map(f => (
-                  <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#111', fontWeight: 500, marginBottom: 8 }}>
-                    <Check size={14} color="#111" /> {f}
+                  <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'hsl(var(--foreground))', fontWeight: 500, marginBottom: 8 }}>
+                    <Check size={14} color="hsl(var(--foreground))" /> {f}
                   </div>
                 ))}
               </div>
 
-              <div style={{ background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 16, padding: 16 }}>
+              <div style={{ background: 'hsl(var(--muted))', border: '1px solid hsl(var(--border))', borderRadius: 16, padding: 16 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                  <span style={{ fontSize: 14, color: '#555' }}>{t.planWord || 'Plan'}</span>
-                  <span style={{ fontSize: 14, fontWeight: 600 }}>{planLabelText}</span>
+                  <span style={{ fontSize: 14, color: 'hsl(var(--muted-foreground))' }}>{t.planWord || 'Plan'}</span>
+                  <span style={{ fontSize: 14, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{planLabelText}</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                  <span style={{ fontSize: 14, color: '#555' }}>{t.priceLabel || 'Price'}</span>
-                  <span style={{ fontSize: 14, fontWeight: 600 }}>{planPrice}</span>
+                  <span style={{ fontSize: 14, color: 'hsl(var(--muted-foreground))' }}>{t.priceLabel || 'Price'}</span>
+                  <span style={{ fontSize: 14, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{planPrice}</span>
                 </div>
                 {plan === 'yearly' && (
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ fontSize: 14, color: '#555' }}>{t.youSave || 'You save'}</span>
-                    <span style={{ fontSize: 14, fontWeight: 700, color: '#111' }}>{savingsPct}% vs monthly</span>
+                    <span style={{ fontSize: 14, color: 'hsl(var(--muted-foreground))' }}>{t.youSave || 'You save'}</span>
+                    <span style={{ fontSize: 14, fontWeight: 700, color: 'hsl(var(--foreground))' }}>{savingsPct}% vs monthly</span>
                   </div>
                 )}
               </div>
 
-              <p style={{ textAlign: 'center', fontSize: 11, color: '#aaa', marginTop: -4 }}>
+              <p style={{ textAlign: 'center', fontSize: 11, color: 'hsl(var(--muted-foreground))', marginTop: -4 }}>
                 {t.subscriptionRenews || 'Subscription renews automatically. Cancel anytime in App Store / Google Play settings.'}
               </p>
 
@@ -355,12 +355,12 @@ export default function PaywallModal({ onClose, units = 'metric', profile }) {
                 <p style={{ fontSize: 13, color: '#dc2626', textAlign: 'center' }}>{purchaseError}</p>
               )}
               <button onClick={handleConfirmPurchase} disabled={purchasing}
-                style={{ width: '100%', padding: '16px', borderRadius: 16, border: 'none', cursor: purchasing ? 'not-allowed' : 'pointer', background: '#111', color: 'white', fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: purchasing ? 0.7 : 1 }}
+                style={{ width: '100%', padding: '16px', borderRadius: 16, border: 'none', cursor: purchasing ? 'not-allowed' : 'pointer', background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: purchasing ? 0.7 : 1 }}
               >
                 {purchasing && <Loader2 size={18} style={{ animation: 'spin 1s linear infinite' }} />}
                 {purchasing ? (t.processing || 'Processing...') : `${t.subscribe || 'Subscribe'} — ${planPrice}`}
               </button>
-              <button onClick={() => setStep('plans')} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, color: '#aaa', padding: '4px' }}>
+              <button onClick={() => setStep('plans')} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, color: 'hsl(var(--muted-foreground))', padding: '4px' }}>
                 {t.backToPlans || '← Back to plans'}
               </button>
             </div>
@@ -370,14 +370,14 @@ export default function PaywallModal({ onClose, units = 'metric', profile }) {
         {/* ── TRIAL SUCCESS STEP ── */}
         {step === 'trial-success' && (
           <div style={{ padding: '48px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, textAlign: 'center' }}>
-            <div style={{ width: 80, height: 80, background: '#f0fdf4', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: 80, height: 80, background: 'hsl(var(--muted))', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Check size={40} color="#16a34a" />
             </div>
-            <div style={{ fontSize: 22, fontWeight: 800 }}>{t.trialActivated || 'Trial Activated!'}</div>
-            <div style={{ fontSize: 14, color: '#888', lineHeight: 1.6 }}>
+            <div style={{ fontSize: 22, fontWeight: 800, color: 'hsl(var(--foreground))' }}>{t.trialActivated || 'Trial Activated!'}</div>
+            <div style={{ fontSize: 14, color: 'hsl(var(--muted-foreground))', lineHeight: 1.6 }}>
               {t.trialActivatedDesc || 'All features are now unlocked for 7 days. Enjoy your AI fitness coach, meal plans, and more!'}
             </div>
-            <div style={{ background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 12, padding: '12px 20px', fontSize: 13, color: '#92400e', fontWeight: 500 }}>
+            <div style={{ background: 'hsl(var(--muted))', border: '1px solid hsl(var(--border))', borderRadius: 12, padding: '12px 20px', fontSize: 13, color: 'hsl(var(--foreground))', fontWeight: 500 }}>
               {t.autoChargeWarning || 'You will be'} <strong>{t.automaticallyCharged || 'automatically charged'}</strong>{t.on ? ` ${t.on} ` : ' on '}<strong>{(() => {
                 const d = new Date();
                 d.setDate(d.getDate() + 7);
@@ -385,7 +385,7 @@ export default function PaywallModal({ onClose, units = 'metric', profile }) {
               })()}</strong> {t.unlessCancelBefore || 'unless you cancel before then.'}
             </div>
             <button onClick={onClose}
-              style={{ marginTop: 8, width: '100%', padding: '16px', borderRadius: 16, border: 'none', cursor: 'pointer', background: '#111', color: 'white', fontSize: 16, fontWeight: 700 }}
+              style={{ marginTop: 8, width: '100%', padding: '16px', borderRadius: 16, border: 'none', cursor: 'pointer', background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', fontSize: 16, fontWeight: 700 }}
             >
               {t.startExploring || 'Start Exploring Premium'}
             </button>
@@ -395,15 +395,15 @@ export default function PaywallModal({ onClose, units = 'metric', profile }) {
         {/* ── SUCCESS STEP ── */}
         {step === 'success' && (
           <div style={{ padding: '48px 24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, textAlign: 'center' }}>
-            <div style={{ width: 80, height: 80, background: '#fff7ed', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: 80, height: 80, background: 'hsl(var(--muted))', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Zap size={40} color="#f97316" />
             </div>
-            <div style={{ fontSize: 22, fontWeight: 800 }}>{t.welcomeToPremium || 'Welcome to Premium!'}</div>
-            <div style={{ fontSize: 14, color: '#888', lineHeight: 1.6 }}>
+            <div style={{ fontSize: 22, fontWeight: 800, color: 'hsl(var(--foreground))' }}>{t.welcomeToPremium || 'Welcome to Premium!'}</div>
+            <div style={{ fontSize: 14, color: 'hsl(var(--muted-foreground))', lineHeight: 1.6 }}>
               {t.welcomeToPremiumDesc || 'All premium features are now unlocked. Enjoy your AI fitness coach, meal plans, and more!'}
             </div>
             <button onClick={onClose}
-              style={{ marginTop: 8, width: '100%', padding: '16px', borderRadius: 16, border: 'none', cursor: 'pointer', background: '#111', color: 'white', fontSize: 16, fontWeight: 700 }}
+              style={{ marginTop: 8, width: '100%', padding: '16px', borderRadius: 16, border: 'none', cursor: 'pointer', background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', fontSize: 16, fontWeight: 700 }}
             >
               {t.startUsingPremium || 'Start Using Premium'}
             </button>
