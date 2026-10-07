@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { X, Check, Zap, ArrowLeft, Loader2, Clock, Shield } from 'lucide-react';
-import { base44 } from '@/api/base44Client';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useLanguage } from '@/lib/LanguageContext';
+import { purchaseSubscription, IAP_PRODUCT_IDS } from '@/lib/iap';
 
 const PRICING = {
   metric:   { symbol: '€', monthly: 6.99, yearly: 59.99 },
@@ -19,23 +19,8 @@ export default function PaywallModal({ onClose, units = 'metric', profile }) {
   const { t } = useLanguage();
   const [purchaseError, setPurchaseError] = useState(null);
 
-  // Product IDs configured in App Store Connect — change these to match yours.
-  const IAP_PRODUCT_IDS = {
-    monthly: 'com.smartfitai.premium.monthly',
-    yearly: 'com.smartfitai.premium.yearly',
-  };
-
-  // Calls the native StoreKit bridge (Capacitor IAP plugin) to show Apple's
-  // payment sheet. Returns the base64 transaction receipt, or null if the
-  // user cancelled / the flow isn't available (e.g. web preview).
-  const initiateNativePurchase = async (productId) => {
-    if (!window.Capacitor?.isNative) return null;
-    const IAP = window.Capacitor.Plugins?.InAppPurchases || window.Capacitor.Plugins?.Purchases;
-    if (!IAP) throw new Error('In-app purchases not available');
-    const result = await IAP.purchase({ productId });
-    if (result.cancelled || result.success === false) return null;
-    return result.transaction?.receipt || result.receipt || result.transactionReceipt || null;
-  };
+  // Product IDs live in src/lib/iap.js (single source of truth, shared with the
+  // native StoreKit purchase flow).
 
   const hasUsedTrial = !!profile?.trial_start_date;
 
@@ -86,20 +71,17 @@ export default function PaywallModal({ onClose, units = 'metric', profile }) {
     setPurchasing(true);
     setPurchaseError(null);
     try {
-      const receiptData = await initiateNativePurchase(IAP_PRODUCT_IDS.yearly);
-      if (!receiptData) { setPurchasing(false); return; }
-      const resp = await base44.functions.invoke('verifyAppleReceipt', { receiptData, isTrial: true });
-      if (resp.data?.success) {
-        queryClient.invalidateQueries({ queryKey: ['userProfile'] });
-        setPurchasing(false);
-        setStep('trial-success');
-      } else {
-        setPurchaseError(resp.data?.error || 'Verification failed');
-        setPurchasing(false);
-      }
-    } catch (err) {
-      setPurchaseError(err.message || 'Purchase failed. Please try again.');
+      // Opens the native Apple StoreKit sheet; resolves only after the server
+      // validates the receipt and sets the Entitlement record.
+      await purchaseSubscription(IAP_PRODUCT_IDS.yearly);
+      queryClient.invalidateQueries({ queryKey: ['userProfile'] });
       setPurchasing(false);
+      setStep('trial-success');
+    } catch (err) {
+      setPurchasing(false);
+      if (err.message !== 'cancelled') {
+        setPurchaseError(err.message || 'Purchase failed. Please try again.');
+      }
     }
   };
 
@@ -108,20 +90,17 @@ export default function PaywallModal({ onClose, units = 'metric', profile }) {
     setPurchaseError(null);
     try {
       const productId = plan === 'monthly' ? IAP_PRODUCT_IDS.monthly : IAP_PRODUCT_IDS.yearly;
-      const receiptData = await initiateNativePurchase(productId);
-      if (!receiptData) { setPurchasing(false); return; }
-      const resp = await base44.functions.invoke('verifyAppleReceipt', { receiptData, isTrial: false });
-      if (resp.data?.success) {
-        queryClient.invalidateQueries({ queryKey: ['userProfile'] });
-        setPurchasing(false);
-        setStep('success');
-      } else {
-        setPurchaseError(resp.data?.error || 'Verification failed');
-        setPurchasing(false);
-      }
-    } catch (err) {
-      setPurchaseError(err.message || 'Purchase failed. Please try again.');
+      // Opens the native Apple StoreKit sheet; resolves only after the server
+      // validates the receipt and sets the Entitlement record.
+      await purchaseSubscription(productId);
+      queryClient.invalidateQueries({ queryKey: ['userProfile'] });
       setPurchasing(false);
+      setStep('success');
+    } catch (err) {
+      setPurchasing(false);
+      if (err.message !== 'cancelled') {
+        setPurchaseError(err.message || 'Purchase failed. Please try again.');
+      }
     }
   };
 
