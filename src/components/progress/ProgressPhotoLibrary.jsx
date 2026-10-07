@@ -120,11 +120,8 @@ Visually show this exact amount of change: ${goal === 'gain_muscle'
 Keep the EXACT same face, hairstyle, skin tone, clothing style, and background. Realistic, achievable before/after photo.`
         : `Photo-realistic body transformation image of the same person after ${goalLabel}. Keep exact same face, hair, skin tone, clothing style, and background. Realistic and inspiring.`;
 
-      const result = await base44.integrations.Core.GenerateImage({
-        prompt,
-        existing_image_urls: [startingPhoto.photo_url],
-      });
-      setGeneratedUrl(result.url);
+      const resp = await base44.functions.invoke('generateProgressImage', { prompt, existing_image_urls: [startingPhoto.photo_url] });
+      if (resp.data?.url) setGeneratedUrl(resp.data.url);
     } catch (err) {}
     setGenerating(false);
   };

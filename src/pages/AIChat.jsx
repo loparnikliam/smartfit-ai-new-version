@@ -50,10 +50,8 @@ export default function AIChat() {
     if (!conv?.id || namingConvId === conv.id) return;
     setNamingConvId(conv.id);
     try {
-      const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `Give this fitness chat a short title (max 4 words) based on this first message: "${firstMessage}". Return only the title, no quotes or punctuation.`,
-      });
-      const name = typeof result === 'string' ? result.trim() : firstMessage.slice(0, 30);
+      const resp = await base44.functions.invoke('nameConversation', { firstMessage });
+      const name = (resp.data?.title || '').trim() || firstMessage.slice(0, 30);
       await base44.agents.updateConversation(conv.id, { metadata: { name } });
       await loadConversations();
     } catch (_) {

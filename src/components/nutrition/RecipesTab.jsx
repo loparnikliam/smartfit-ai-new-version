@@ -85,45 +85,10 @@ export default function RecipesTab() {
     setSearched(true);
     setRecipes([]);
 
-    const result = await base44.integrations.Core.InvokeLLM({
-      model: 'gpt_5_mini',
-      prompt: `Generate 5 simple, affordable, realistic recipes for: "${q}". Write all text (name, description, category, ingredients, steps, tip) in language code "${lang}". If lang is "en" use English.
-
-RULES:
-- Use only common, cheap, everyday ingredients (eggs, chicken, rice, pasta, bread, potatoes, yogurt, cheese, tuna, oats, banana, apple, milk, butter)
-- NO expensive or fancy ingredients (no salmon, quinoa, chia seeds, avocado, acai, exotic items)
-- Max 5–6 ingredients per recipe
-- Instructions must be clear and easy to follow (2–4 steps) — simple enough for anyone with no cooking skills
-- Prep time under 20 minutes
-- Meals should feel like what a normal budget-conscious person would actually eat every day
-
-For each recipe include: emoji, name, category, short description, calories, protein, carbs, fat (g), prep_time (min), ingredients (with quantities), steps, tip.`,
-      response_json_schema: {
-        type: 'object',
-        properties: {
-          recipes: {
-            type: 'array',
-            items: {
-              type: 'object',
-              properties: {
-                emoji: { type: 'string' },
-                name: { type: 'string' },
-                category: { type: 'string' },
-                description: { type: 'string' },
-                calories: { type: 'number' },
-                protein: { type: 'number' },
-                carbs: { type: 'number' },
-                fat: { type: 'number' },
-                prep_time: { type: 'number' },
-                ingredients: { type: 'array', items: { type: 'string' } },
-                steps: { type: 'array', items: { type: 'string' } },
-                tips: { type: 'string' },
-              },
-            },
-          },
-        },
-      },
-    });
+    const resp = await base44.functions.invoke('generateRecipes', { query: q, lang });
+    if (resp.status === 403) { setShowPaywall(true); setLoading(false); setRecipes([]); return; }
+    if (resp.data?.error) { setRecipes([]); setLoading(false); return; }
+    const result = resp.data;
 
     setRecipes(result.recipes || []);
     setLoading(false);

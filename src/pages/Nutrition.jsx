@@ -67,92 +67,10 @@ export default function Nutrition() {
     if (!profile) return;
     setGeneratingPlan(true);
 
-    const dietType = profile.diet_type || 'standard';
-    const allergies = (profile.allergies || []);
-    const goal = profile.goal || 'maintain';
-    const totalCal = profile.daily_calorie_target || 2000;
-    const proteinTarget = profile.protein_target || Math.round(totalCal * 0.3 / 4);
-    const carbsTarget = profile.carbs_target || Math.round(totalCal * 0.4 / 4);
-    const fatTarget = profile.fat_target || Math.round(totalCal * 0.3 / 9);
-
-    // Diet-specific rules
-    const dietRules = {
-      vegan: 'STRICT: No meat, fish, poultry, dairy, eggs, or any animal products whatsoever. Use only plant-based foods.',
-      vegetarian: 'STRICT: No meat, fish, or poultry. Dairy and eggs are allowed.',
-      keto: `STRICT keto diet: Very low carbs (max 20-30g total carbs for the whole day). High fat (${fatTarget}g), moderate protein (${proteinTarget}g). NO bread, pasta, rice, grains, sugar, fruit (except small berries), potatoes, or high-carb vegetables.`,
-      high_protein: `High protein diet: Prioritize protein in every meal. Target ${proteinTarget}g protein total. Include lean meats, eggs, dairy, legumes.`,
-      low_calorie: `Low calorie diet: Keep total at exactly ${totalCal} kcal. Use low-calorie dense foods, lots of vegetables, lean proteins.`,
-      standard: 'Balanced diet with varied whole foods.',
-    };
-
-    const goalRules = {
-      lose_weight: `Weight loss goal: Total must be EXACTLY ${totalCal} kcal. Use filling, low-calorie-dense foods. High protein to preserve muscle. Low refined carbs and sugars.`,
-      gain_muscle: `Muscle gain goal: Total must be EXACTLY ${totalCal} kcal. High protein (${proteinTarget}g+). Include complex carbs for energy. Sufficient healthy fats.`,
-      maintain: `Maintenance goal: Total must be EXACTLY ${totalCal} kcal. Well-balanced macros.`,
-      improve_fitness: `Fitness improvement goal: Total must be EXACTLY ${totalCal} kcal. Complex carbs for energy, good protein for recovery.`,
-    };
-
-    const allergyRule = allergies.length > 0
-      ? `ALLERGIES - STRICTLY FORBIDDEN ingredients/foods: ${allergies.join(', ')}. Do NOT include these in any meal or ingredient list.`
-      : 'No allergies.';
-
-    const result = await base44.integrations.Core.InvokeLLM({
-      prompt: `Create a simple, realistic daily meal plan with EXACTLY 4 meals: breakfast, lunch, snack, dinner.
-
-PERSONAL STATS:
-- Daily calorie target: ${totalCal} kcal (all 4 meals MUST add up to exactly this)
-- Protein target: ${proteinTarget}g | Carbs: ${carbsTarget}g | Fat: ${fatTarget}g
-- Goal: ${goal}
-
-DIET TYPE: ${dietType}
-${dietRules[dietType] || dietRules.standard}
-
-GOAL RULE: ${goalRules[goal] || goalRules.maintain}
-
-${allergyRule}
-
-CALORIE DISTRIBUTION:
-- Breakfast: ~${Math.round(totalCal * 0.25)} kcal
-- Lunch: ~${Math.round(totalCal * 0.35)} kcal
-- Snack: ~${Math.round(totalCal * 0.10)} kcal
-- Dinner: ~${Math.round(totalCal * 0.30)} kcal
-
-MEAL STYLE — CRITICAL:
-- Meals must be SIMPLE, AFFORDABLE, and realistic for everyday life
-- Use only COMMON, CHEAP ingredients that anyone can find in a basic grocery store
-- Max 5–6 ingredients per meal
-- Instructions should be clear and easy to follow (2–4 steps) — not just one sentence, but never complicated
-- NO expensive, fancy, or "fitness influencer" foods (no salmon, quinoa, chia seeds, acai, exotic superfoods)
-- PREFERRED ingredients: eggs, chicken, rice, pasta, potatoes, bread, yogurt, cheese, tuna, banana, apple, oats, milk, butter
-- Meals should feel like "what a normal budget-conscious person would actually eat every day"
-- Practicality and affordability over perfection
-
-RULES:
-1. Total calories of all 4 meals MUST equal ${totalCal} kcal
-2. Respect diet type STRICTLY
-3. Never include forbidden allergens
-4. meal_type must be exactly: "breakfast", "lunch", "snack", "dinner"
-
-LANGUAGE: Write ALL text (name, description, ingredients, instructions) in ${lang === 'sl' ? 'Slovenian' : lang === 'de' ? 'German' : lang === 'hr' ? 'Croatian' : lang === 'sr' ? 'Serbian' : lang === 'bg' ? 'Bulgarian' : lang === 'ro' ? 'Romanian' : lang === 'el' ? 'Greek' : lang === 'pl' ? 'Polish' : lang === 'cs' ? 'Czech' : lang === 'ru' ? 'Russian' : lang === 'tr' ? 'Turkish' : lang === 'fr' ? 'French' : lang === 'es' ? 'Spanish' : lang === 'it' ? 'Italian' : 'English'}.`,
-      response_json_schema: {
-        type: 'object',
-        properties: {
-          meals: {
-            type: 'array',
-            items: {
-              type: 'object',
-              properties: {
-                meal_type: { type: 'string' }, name: { type: 'string' },
-                description: { type: 'string' }, calories: { type: 'number' },
-                protein: { type: 'number' }, carbs: { type: 'number' }, fat: { type: 'number' },
-                ingredients: { type: 'array', items: { type: 'string' } },
-                instructions: { type: 'string' }, prep_time: { type: 'number' },
-              },
-            },
-          },
-        },
-      },
-    });
+    const resp = await base44.functions.invoke('generateMealPlan', { lang });
+    if (resp.status === 403) { setShowPaywall(true); setGeneratingPlan(false); return; }
+    if (resp.data?.error) { setGeneratingPlan(false); return; }
+    const result = resp.data;
     const sanitizeIngredients = (arr) =>
       (arr || []).map(i => typeof i === 'string' ? i : Object.values(i).filter(Boolean).join(' '));
     const meals = (result.meals || []).map(m => ({
@@ -169,40 +87,10 @@ LANGUAGE: Write ALL text (name, description, ingredients, instructions) in ${lan
     if (!profile || !todayPlan) return;
     setRegeneratingMeal(mealType);
 
-    const dietType = profile.diet_type || 'standard';
-    const allergies = profile.allergies || [];
-    const totalCal = profile.daily_calorie_target || 2000;
-    const proteinTarget = profile.protein_target || Math.round(totalCal * 0.3 / 4);
-    const fatTarget = profile.fat_target || Math.round(totalCal * 0.3 / 9);
-
-    const mealCalMap = { breakfast: 0.25, lunch: 0.35, dinner: 0.30, snack: 0.10 };
-    const targetCal = Math.round(totalCal * (mealCalMap[mealType] || 0.25));
-
-    const allergyRule = allergies.length > 0
-      ? `ALLERGIES - STRICTLY FORBIDDEN: ${allergies.join(', ')}.`
-      : '';
-
-    const result = await base44.integrations.Core.InvokeLLM({
-      prompt: `Generate a single simple, affordable, realistic ${mealType} meal with exactly ~${targetCal} kcal for a ${dietType} diet. ${allergyRule}
-RULES: Use only common cheap ingredients (eggs, chicken, rice, pasta, bread, potatoes, yogurt, cheese, tuna, oats, banana, apple, milk, butter). Max 5–6 ingredients. Instructions should be clear and easy (2–4 steps). NO expensive or fancy foods. Quick to make (under 15 min). Fill ALL fields: name, description, calories, protein, carbs, fat, ingredients, instructions, prep_time.
-LANGUAGE: Write ALL text in ${lang === 'sl' ? 'Slovenian' : lang === 'de' ? 'German' : lang === 'hr' ? 'Croatian' : lang === 'sr' ? 'Serbian' : lang === 'bg' ? 'Bulgarian' : lang === 'ro' ? 'Romanian' : lang === 'el' ? 'Greek' : lang === 'pl' ? 'Polish' : lang === 'cs' ? 'Czech' : lang === 'ru' ? 'Russian' : lang === 'tr' ? 'Turkish' : lang === 'fr' ? 'French' : lang === 'es' ? 'Spanish' : lang === 'it' ? 'Italian' : 'English'}.`,
-      response_json_schema: {
-        type: 'object',
-        properties: {
-          name: { type: 'string' },
-          description: { type: 'string' },
-          calories: { type: 'number' },
-          protein: { type: 'number' },
-          carbs: { type: 'number' },
-          fat: { type: 'number' },
-          ingredients: { type: 'array', items: { type: 'string' } },
-          instructions: { type: 'string' },
-          prep_time: { type: 'number' },
-        },
-        required: ['name', 'calories', 'protein', 'carbs', 'fat'],
-      },
-    });
-
+    const resp = await base44.functions.invoke('regenerateMeal', { mealType, lang });
+    if (resp.status === 403) { setShowPaywall(true); setRegeneratingMeal(null); return; }
+    if (resp.data?.error) { setRegeneratingMeal(null); return; }
+    const result = resp.data;
     const sanitizeIngredients = (arr) =>
       (arr || []).map(i => typeof i === 'string' ? i : Object.values(i).filter(Boolean).join(' '));
 
@@ -228,32 +116,10 @@ LANGUAGE: Write ALL text in ${lang === 'sl' ? 'Slovenian' : lang === 'de' ? 'Ger
     if (!profile || !todayPlan) return;
     setRegeneratingMeal(mealType);
 
-    const dietType = profile.diet_type || 'standard';
-    const allergies = profile.allergies || [];
-    const totalCal = profile.daily_calorie_target || 2000;
-    const mealCalMap = { breakfast: 0.25, lunch: 0.35, dinner: 0.30, snack: 0.10 };
-    const targetCal = Math.round(totalCal * (mealCalMap[mealType] || 0.25));
-    const allergyRule = allergies.length > 0 ? `ALLERGIES - STRICTLY FORBIDDEN: ${allergies.join(', ')}.` : '';
-
-    const result = await base44.integrations.Core.InvokeLLM({
-      prompt: `You are a nutritionist. The user wants this for their ${mealType}: "${userRequest}". Create a full recipe based on what they described. Target ~${targetCal} kcal, ${dietType} diet. ${allergyRule} Fill ALL fields including name, description, ingredients (with quantities), instructions, prep_time, and accurate macros. LANGUAGE: Write ALL text in ${lang === 'sl' ? 'Slovenian' : lang === 'de' ? 'German' : lang === 'hr' ? 'Croatian' : lang === 'sr' ? 'Serbian' : lang === 'bg' ? 'Bulgarian' : lang === 'ro' ? 'Romanian' : lang === 'el' ? 'Greek' : lang === 'pl' ? 'Polish' : lang === 'cs' ? 'Czech' : lang === 'ru' ? 'Russian' : lang === 'tr' ? 'Turkish' : lang === 'fr' ? 'French' : lang === 'es' ? 'Spanish' : lang === 'it' ? 'Italian' : 'English'}.`,
-      response_json_schema: {
-        type: 'object',
-        properties: {
-          name: { type: 'string' },
-          description: { type: 'string' },
-          calories: { type: 'number' },
-          protein: { type: 'number' },
-          carbs: { type: 'number' },
-          fat: { type: 'number' },
-          ingredients: { type: 'array', items: { type: 'string' } },
-          instructions: { type: 'string' },
-          prep_time: { type: 'number' },
-        },
-        required: ['name', 'calories', 'protein', 'carbs', 'fat'],
-      },
-    });
-
+    const resp = await base44.functions.invoke('customMealRequest', { mealType, userRequest, lang });
+    if (resp.status === 403) { setShowPaywall(true); setRegeneratingMeal(null); return; }
+    if (resp.data?.error) { setRegeneratingMeal(null); return; }
+    const result = resp.data;
     const sanitizeIngredients2 = (arr) =>
       (arr || []).map(i => typeof i === 'string' ? i : Object.values(i).filter(Boolean).join(' '));
 

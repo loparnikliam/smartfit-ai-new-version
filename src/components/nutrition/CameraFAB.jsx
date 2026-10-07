@@ -86,14 +86,6 @@ export default function CameraFAB() {
     setSaved(false);
   };
 
-  const lookupBarcode = async (barcode) => {
-    const clean = String(barcode).replace(/\D/g, '').trim();
-    if (clean.length < 6) return null;
-    const res = await base44.functions.invoke('barcodelookup', { barcode: clean });
-    if (res.data?.found) return res.data;
-    return null;
-  };
-
   const handleScanFood = () => {
     if (!canUseDaily('foodScan')) { setShowPaywall(true); return; }
     recordDaily('foodScan');
@@ -123,30 +115,10 @@ export default function CameraFAB() {
     setSaved(false);
 
     try {
-      let productData = await lookupBarcode(manualBarcode);
-
-      if (!productData) {
-        setLoadingMsg('Looking up with AI...');
-        const aiResult = await base44.integrations.Core.InvokeLLM({
-          prompt: `Find nutritional info for barcode ${manualBarcode}. Provide realistic values per serving. Do NOT return zeros.`,
-          response_json_schema: {
-            type: 'object',
-            properties: {
-              food_name: { type: 'string' },
-              brand: { type: 'string' },
-              calories: { type: 'number' },
-              protein: { type: 'number' },
-              carbs: { type: 'number' },
-              fat: { type: 'number' },
-              serving_size: { type: 'string' },
-              portion_description: { type: 'string' },
-            },
-          },
-        });
-        productData = { ...aiResult, barcode: manualBarcode };
-      }
-
-      openResult(productData);
+      const resp = await base44.functions.invoke('aiBarcodeLookup', { barcode: manualBarcode });
+      if (resp.status === 403) { setShowPaywall(true); return; }
+      if (resp.data?.error) { setError('Could not look up barcode. Please try again.'); return; }
+      openResult(resp.data);
     } catch (err) {
       setError('Could not look up barcode. Please try again.');
     } finally {
@@ -168,36 +140,10 @@ export default function CameraFAB() {
     try {
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
       setLoadingMsg('Analyzing nutrition...');
-      const data = await base44.integrations.Core.InvokeLLM({
-        prompt: `You are an expert nutritionist. Analyze this food image carefully.
-Identify every food item visible, estimate realistic portion sizes, and calculate ACCURATE total nutritional values for the full plate/portion shown.
-Do not return zeros — always provide realistic estimates based on standard nutritional databases.
-For ingredients, list each food component with its estimated weight in grams.`,
-        file_urls: [file_url],
-        response_json_schema: {
-          type: 'object',
-          properties: {
-            food_name: { type: 'string' },
-            portion_description: { type: 'string' },
-            calories: { type: 'number' },
-            protein: { type: 'number' },
-            carbs: { type: 'number' },
-            fat: { type: 'number' },
-            description: { type: 'string' },
-            ingredients: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  name: { type: 'string' },
-                  grams: { type: 'number' },
-                },
-              },
-            },
-          },
-        },
-      });
-      openResult({ ...data, image_url: file_url, _previewUrl: previewUrl || file_url });
+      const resp = await base44.functions.invoke('analyzeFoodImage', { file_url, preview_url: previewUrl });
+      if (resp.status === 403) { setShowPaywall(true); return; }
+      if (resp.data?.error) { setError('Could not analyze image. Please try again.'); return; }
+      openResult(resp.data);
     } catch (err) {
       setError('Could not analyze image. Please try again.');
     } finally {
@@ -217,61 +163,11 @@ For ingredients, list each food component with its estimated weight in grams.`,
 
     try {
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
-
-      const extracted = await base44.integrations.Core.InvokeLLM({
-        prompt: `Look at this image. Find the barcode and read the digits printed beneath it.
-Barcodes typically show 8, 12, or 13 digits below the black lines.
-Return the exact digits you can read. Also return any brand or product name visible.
-IMPORTANT: Return only what you can actually see. The barcode_digits field must contain ONLY numbers, no spaces or dashes.`,
-        file_urls: [file_url],
-        response_json_schema: {
-          type: 'object',
-          properties: {
-            barcode_digits: { type: 'string' },
-            product_name_on_label: { type: 'string' },
-            brand_on_label: { type: 'string' },
-          },
-        },
-      });
-
-      const barcode = (extracted?.barcode_digits || '').replace(/\D/g, '').trim();
-      const labelName = extracted?.product_name_on_label || '';
-      const labelBrand = extracted?.brand_on_label || '';
-
-      let productData = null;
-
-      if (barcode.length >= 6) {
-        setLoadingMsg(`Found barcode ${barcode}, fetching data...`);
-        productData = await lookupBarcode(barcode);
-      }
-
-      if (!productData) {
-        setLoadingMsg('Fetching nutritional data...');
-        const aiResult = await base44.integrations.Core.InvokeLLM({
-          prompt: `Identify this food product and provide accurate nutritional info per serving.
-${barcode ? `Barcode number: ${barcode}` : 'Barcode could not be read clearly.'}
-${labelName ? `Product name visible: ${labelName}` : ''}
-${labelBrand ? `Brand visible: ${labelBrand}` : ''}
-Provide REALISTIC nutritional values. Do not return zeros. Use your training data about this product.`,
-          file_urls: [file_url],
-          response_json_schema: {
-            type: 'object',
-            properties: {
-              food_name: { type: 'string' },
-              brand: { type: 'string' },
-              calories: { type: 'number' },
-              protein: { type: 'number' },
-              carbs: { type: 'number' },
-              fat: { type: 'number' },
-              serving_size: { type: 'string' },
-              portion_description: { type: 'string' },
-            },
-          },
-        });
-        productData = { ...aiResult, barcode };
-      }
-
-      openResult(productData);
+      setLoadingMsg('Reading barcode & fetching data...');
+      const resp = await base44.functions.invoke('analyzeBarcodeImage', { file_url });
+      if (resp.status === 403) { setShowPaywall(true); return; }
+      if (resp.data?.error) { setError('Could not read barcode. Please try again or enter manually.'); return; }
+      openResult(resp.data);
     } catch (err) {
       setError('Could not read barcode. Please try again or enter manually.');
     } finally {
@@ -304,38 +200,13 @@ Provide REALISTIC nutritional values. Do not return zeros. Use your training dat
     setLoadingMsg('Recalculating nutrition...');
 
     try {
-      const recalc = await base44.integrations.Core.InvokeLLM({
-        prompt: `You are an expert nutritionist. Based on the food name, description, and portion size below, calculate accurate nutritional values and list the ingredients with estimated grams.
-
-Food name: ${editForm.food_name}
-Portion size: ${editForm.portion_description || 'standard serving'}
-Description: ${result.description || ''}
-
-Return REALISTIC values. Do not return zeros.`,
-        response_json_schema: {
-          type: 'object',
-          properties: {
-            food_name: { type: 'string' },
-            portion_description: { type: 'string' },
-            calories: { type: 'number' },
-            protein: { type: 'number' },
-            carbs: { type: 'number' },
-            fat: { type: 'number' },
-            description: { type: 'string' },
-            ingredients: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  name: { type: 'string' },
-                  grams: { type: 'number' },
-                },
-              },
-            },
-          },
-        },
+      const resp = await base44.functions.invoke('recalcFoodNutrition', {
+        food_name: editForm.food_name,
+        portion_description: editForm.portion_description,
+        description: result.description || '',
       });
-      setResult({ ...result, ...recalc, food_name: editForm.food_name, portion_description: editForm.portion_description });
+      if (resp.data?.error) { setError('Recalculation failed. Please try again.'); setEditing(true); return; }
+      setResult({ ...result, ...resp.data, food_name: editForm.food_name, portion_description: editForm.portion_description });
       setEditForm(null);
     } catch (err) {
       setError('Recalculation failed. Please try again.');

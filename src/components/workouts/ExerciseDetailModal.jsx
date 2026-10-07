@@ -37,21 +37,13 @@ export default function ExerciseDetailModal({ exercise, onClose }) {
     let cancelled = false;
     setTranslating(true);
 
-    base44.integrations.Core.InvokeLLM({
-      prompt: `Translate the following exercise information into ${LANG_NAMES[lang]}. Keep muscle names in English (e.g. chest, triceps, shoulders, back, biceps, legs, glutes, core, forearms). Return ONLY the JSON.
-
-Exercise: ${exercise.name}
-Description: ${info.description}
-Tips: ${JSON.stringify(info.tips)}`,
-      response_json_schema: {
-        type: 'object',
-        properties: {
-          description: { type: 'string' },
-          tips: { type: 'array', items: { type: 'string' } },
-        },
-        required: ['description', 'tips'],
-      },
-    }).then((result) => {
+    base44.functions.invoke('translateExercise', {
+      exerciseName: exercise.name,
+      description: info.description,
+      tips: info.tips,
+      lang,
+    }).then((resp) => {
+      const result = resp.data || {};
       if (cancelled) return;
       const translated = {
         ...info,

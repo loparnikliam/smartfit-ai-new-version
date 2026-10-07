@@ -1,0 +1,44 @@
+{
+  "name": "UsageLog",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "Owner user id (server-set)"
+    },
+    "key": {
+      "type": "string",
+      "description": "Quota key: foodScan | barcodeScan | manualBarcode | recipe"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "UTC date (YYYY-MM-DD) the usage occurred"
+    }
+  },
+  "required": [
+    "user_id",
+    "key",
+    "date"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "ceo & owner"
+      }
+    },
+    "read": {
+      "data.user_id": "{{user.id}}"
+    },
+    "update": {
+      "user_condition": {
+        "role": "ceo & owner"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "ceo & owner"
+      }
+    }
+  }
+}

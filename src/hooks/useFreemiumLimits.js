@@ -1,7 +1,10 @@
 /**
- * Freemium limits hook.
- * All limits are stored in localStorage keyed by user email.
- * Daily limits reset after 24h. Weekly limits reset after 7 days.
+ * Freemium limits hook (UI hint only).
+ * Counts are stored in localStorage keyed by user email as a fast client-side
+ * hint to show the paywall before a wasted round-trip. The AUTHORITATIVE quota
+ * is enforced server-side in the backend functions (analyzeFoodImage,
+ * analyzeBarcodeImage, aiBarcodeLookup, generateRecipes) via the UsageLog
+ * entity — clearing localStorage does NOT reset the real quota.
  *
  * Limits (free plan only):
  *  - foodScan:      1 per day  (camera food scan)

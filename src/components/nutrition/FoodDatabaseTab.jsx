@@ -43,18 +43,10 @@ function FoodItem({ product, userSpecifiedQuantity, t }) {
     if (!amount || amount <= 0) return;
     setRecalcLoading(true);
     try {
-      const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `Give me accurate nutritional info for: ${amount}${product.unit || 'g'} of ${product.base_name || product.product_name}. Return only the total calories, protein, carbs, fat for that exact amount.`,
-        response_json_schema: {
-          type: 'object',
-          properties: {
-            calories: { type: 'number' },
-            protein: { type: 'number' },
-            carbs: { type: 'number' },
-            fat: { type: 'number' },
-          }
-        }
+      const resp = await base44.functions.invoke('estimateFoodNutrition', {
+        query: `${amount}${product.unit || 'g'} of ${product.base_name || product.product_name}`,
       });
+      const result = resp.data || {};
       setMacros({
         calories: Math.round(result.calories || 0),
         protein: Math.round((result.protein || 0) * 10) / 10,
@@ -210,42 +202,13 @@ export default function FoodDatabaseTab() {
     setResults([]);
 
     try {
-      const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `The user typed: "${q}"
+      const resp = await base44.functions.invoke('searchFoodDatabase', { query: q });
+      if (controller.signal.aborted) return;
+      if (resp.data?.error) { setResults([]); setLoading(false); return; }
+      const result = resp.data;
 
-${qtySpecified
-  ? `The user specified an exact quantity. Give nutritional info for EXACTLY what they typed. Return 1-3 results (e.g. slight variants like "classic" vs "zero" if relevant, but always for the same quantity they specified).`
-  : `The user did NOT specify a quantity. Return 3-5 common serving size variants for this food (e.g. "Chicken breast 100g", "Chicken breast 150g cooked", "Chicken breast 200g grilled"). Each entry should represent a realistic serving. Also include a "base_name" field with just the food name (e.g. "chicken breast") and a "default_amount" (number, the amount in the unit) and "unit" field (e.g. "g", "ml") so the user can edit the portion.`
-}
-
-Return accurate data from standard nutritional databases.`,
-        response_json_schema: {
-          type: 'object',
-          properties: {
-            foods: {
-              type: 'array',
-              items: {
-                type: 'object',
-                properties: {
-                  product_name: { type: 'string' },
-                  base_name: { type: 'string' },
-                  default_amount: { type: 'number' },
-                  unit: { type: 'string' },
-                  calories: { type: 'number' },
-                  protein: { type: 'number' },
-                  carbs: { type: 'number' },
-                  fat: { type: 'number' },
-                }
-              }
-            }
-          }
-        }
-      });
-
-      if (!controller.signal.aborted) {
-        setResults(result.foods || []);
-        setLoading(false);
-      }
+      setResults(result.foods || []);
+      setLoading(false);
     } catch (e) {
       if (e.name !== 'AbortError') { setResults([]); setLoading(false); }
     }

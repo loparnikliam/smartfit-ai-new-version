@@ -19,10 +19,8 @@ export default function DailyQuote() {
     }
 
     setLoading(true);
-    base44.integrations.Core.InvokeLLM({
-      prompt: `Generate a single short, unique, and powerful motivational fitness quote for today (${today}). Write it in language code "${lang}". It should be inspiring, related to health, fitness, or self-improvement. Return ONLY the quote text itself, no author, no quotation marks, no extra text.`,
-    }).then(res => {
-      const q = typeof res === 'string' ? res.trim() : res?.text?.trim() || '';
+    base44.functions.invoke('getDailyQuote', { date: today, lang }).then(resp => {
+      const q = (resp.data?.text || '').trim();
       if (q) {
         localStorage.setItem(cacheKey, q);
         setQuote(q);

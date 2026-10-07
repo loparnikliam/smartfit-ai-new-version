@@ -24,19 +24,8 @@ export default function AddFoodDialog({ open, onOpenChange, onAdded }) {
   const handleAILookup = async () => {
     if (!aiQuery.trim()) return;
     setLoading(true);
-    const result = await base44.integrations.Core.InvokeLLM({
-      prompt: `Estimate the nutritional information for: "${aiQuery}". Return the data as JSON.`,
-      response_json_schema: {
-        type: 'object',
-        properties: {
-          food_name: { type: 'string' },
-          calories: { type: 'number' },
-          protein: { type: 'number' },
-          carbs: { type: 'number' },
-          fat: { type: 'number' },
-        },
-      },
-    });
+    const resp = await base44.functions.invoke('estimateFoodNutrition', { query: aiQuery });
+    const result = resp.data || {};
     setForm(prev => ({
       ...prev,
       food_name: result.food_name || aiQuery,

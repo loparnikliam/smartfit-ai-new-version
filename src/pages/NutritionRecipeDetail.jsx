@@ -44,19 +44,8 @@ export default function NutritionRecipeDetail() {
 
   const recalculate = async () => {
     setRecalculating(true);
-    const result = await base44.integrations.Core.InvokeLLM({
-      prompt: `You are a nutritionist. Recalculate the nutrition for "${recipe.name}" with these updated ingredients:\n${ingredients.map((ing, i) => `${i + 1}. ${ing}`).join('\n')}\nReturn accurate calories, protein (g), carbs (g), fat (g), and the updated full ingredients list.`,
-      response_json_schema: {
-        type: 'object',
-        properties: {
-          calories: { type: 'number' },
-          protein: { type: 'number' },
-          carbs: { type: 'number' },
-          fat: { type: 'number' },
-          ingredients: { type: 'array', items: { type: 'string' } },
-        },
-      },
-    });
+    const resp = await base44.functions.invoke('recalculateRecipe', { recipeName: recipe.name, ingredients });
+    const result = resp.data || {};
     setRecipe(r => ({ ...r, calories: result.calories, protein: result.protein, carbs: result.carbs, fat: result.fat }));
     setIngredients(result.ingredients || ingredients);
     setRecalculating(false);

@@ -22,9 +22,7 @@ export default function RecipeDetail({ recipe: initialRecipe, imagePromise, onBa
   useEffect(() => {
     const resolveImage = async () => {
       setImageLoading(true);
-      const p = imagePromise || base44.integrations.Core.GenerateImage({
-        prompt: `Professional food photography of ${recipe.name}. Beautiful plating, natural lighting, appetizing, restaurant quality, vibrant colors.`,
-      });
+      const p = imagePromise || base44.functions.invoke('generateRecipeImage', { recipeName: recipe.name }).then(r => r.data);
       const result = await p;
       setImageUrl(result.url);
       setImageLoading(false);
@@ -47,21 +45,8 @@ export default function RecipeDetail({ recipe: initialRecipe, imagePromise, onBa
 
   const recalculate = async () => {
     setRecalculating(true);
-    const result = await base44.integrations.Core.InvokeLLM({
-      prompt: `You are a nutritionist. Recalculate the nutrition for "${recipe.name}" with these updated ingredients:
-${ingredients.map((ing, i) => `${i + 1}. ${ing}`).join('\n')}
-Return accurate calories, protein (g), carbs (g), fat (g), and the updated full ingredients list.`,
-      response_json_schema: {
-        type: 'object',
-        properties: {
-          calories: { type: 'number' },
-          protein: { type: 'number' },
-          carbs: { type: 'number' },
-          fat: { type: 'number' },
-          ingredients: { type: 'array', items: { type: 'string' } },
-        },
-      },
-    });
+    const resp = await base44.functions.invoke('recalculateRecipe', { recipeName: recipe.name, ingredients });
+    const result = resp.data || {};
     setRecipe(r => ({ ...r, calories: result.calories, protein: result.protein, carbs: result.carbs, fat: result.fat }));
     setIngredients(result.ingredients || ingredients);
     setRecalculating(false);

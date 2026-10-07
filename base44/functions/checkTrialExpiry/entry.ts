@@ -1,16 +1,17 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 
-Deno.serve(async (req) => {
+// Admin-only: checks trial entitlements, sends reminder/expiry emails, and
+// reverts expired trials to free. Uses the Entitlement entity (server-only
+// source of truth) and keeps UserProfile.subscription in sync as a cache.
+export default async function(req) {
   try {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
-
     if (user?.role !== 'ceo & owner') {
       return Response.json({ error: 'Forbidden: Admin access required' }, { status: 403 });
     }
 
-    // Get all trial users
-    const trialProfiles = await base44.asServiceRole.entities.UserProfile.filter({
+    const trialEnts = await base44.asServiceRole.entities.Entitlement.filter({
       subscription: 'trial',
     });
 
@@ -18,23 +19,23 @@ Deno.serve(async (req) => {
     let reminders = 0;
     let expired = 0;
 
-    for (const profile of trialProfiles) {
-      if (!profile.trial_start_date) continue;
+    for (const ent of trialEnts) {
+      if (!ent.trial_start_date) continue;
 
-      const start = new Date(profile.trial_start_date);
-      const diffMs = now.getTime() - start.getTime();
-      const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const start = new Date(ent.trial_start_date);
+      const diffDays = Math.floor((now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
       const daysLeft = 7 - diffDays;
 
-      // Trial expired — revert to free
       if (daysLeft <= 0) {
-        await base44.asServiceRole.entities.UserProfile.update(profile.id, {
-          subscription: 'free',
-        });
+        await base44.asServiceRole.entities.Entitlement.update(ent.id, { subscription: 'free' });
 
-        // Send expiry email
+        const profiles = await base44.asServiceRole.entities.UserProfile.filter({ created_by_id: ent.user_id });
+        if (profiles[0]) {
+          await base44.asServiceRole.entities.UserProfile.update(profiles[0].id, { subscription: 'free' });
+        }
+
         await base44.asServiceRole.integrations.Core.SendEmail({
-          to: profile.created_by,
+          to: ent.user_email || ent.user_id,
           subject: 'Your SmartFit AI trial has ended',
           body: `<div style="font-family: -apple-system, BlinkMacSystemFont, sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
             <h1 style="font-size: 24px; font-weight: 800; color: #111;">Your free trial has ended</h1>
@@ -43,15 +44,13 @@ Deno.serve(async (req) => {
             <p style="color: #111; font-weight: 600; margin-top: 24px;">— The SmartFit AI Team</p>
           </div>`,
         });
-
         expired++;
         continue;
       }
 
-      // 1 day left — send reminder
-      if (daysLeft === 1 && !profile.trial_reminder_sent) {
+      if (daysLeft === 1 && !ent.trial_reminder_sent) {
         await base44.asServiceRole.integrations.Core.SendEmail({
-          to: profile.created_by,
+          to: ent.user_email || ent.user_id,
           subject: "Your free trial ends tomorrow — don't lose your progress",
           body: `<div style="font-family: -apple-system, BlinkMacSystemFont, sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
             <h1 style="font-size: 24px; font-weight: 800; color: #111;">Your trial ends tomorrow</h1>
@@ -62,20 +61,17 @@ Deno.serve(async (req) => {
           </div>`,
         });
 
-        await base44.asServiceRole.entities.UserProfile.update(profile.id, {
-          trial_reminder_sent: true,
-        });
-
+        await base44.asServiceRole.entities.Entitlement.update(ent.id, { trial_reminder_sent: true });
         reminders++;
       }
     }
 
     return Response.json({
-      checked: trialProfiles.length,
+      checked: trialEnts.length,
       reminders_sent: reminders,
       trials_expired: expired,
     });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
-});
+}

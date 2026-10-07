@@ -76,11 +76,8 @@ The transformation must be realistic and proportional — not extreme or cartoon
 Do NOT change the person's identity. Make it look like a genuine, achievable before/after photo.`
         : `Photo-realistic body transformation image of the same person after ${goalLabel}. Keep exact same face, hair, skin tone, clothing style, and background. Make it realistic and inspiring.`;
 
-      const result = await base44.integrations.Core.GenerateImage({
-        prompt,
-        existing_image_urls: [uploadedUrl],
-      });
-      setGeneratedUrl(result.url);
+      const resp = await base44.functions.invoke('generateProgressImage', { prompt, existing_image_urls: [uploadedUrl] });
+      if (resp.data?.url) setGeneratedUrl(resp.data.url);
     } catch (err) {
       setError('Could not generate image. Please try again.');
     }

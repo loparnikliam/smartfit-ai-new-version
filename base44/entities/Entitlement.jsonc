@@ -1,0 +1,65 @@
+{
+  "name": "Entitlement",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "Owner user id (server-set, authoritative)"
+    },
+    "user_email": {
+      "type": "string",
+      "description": "Owner email (server-set, for admin lookups)"
+    },
+    "subscription": {
+      "type": "string",
+      "enum": [
+        "free",
+        "premium",
+        "trial"
+      ],
+      "default": "free",
+      "description": "Authoritative subscription tier \u2014 only writable server-side"
+    },
+    "trial_start_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date when the free trial started (server-set)"
+    },
+    "trial_reminder_sent": {
+      "type": "boolean",
+      "default": false
+    },
+    "apple_original_transaction_id": {
+      "type": "string",
+      "description": "Apple original_transaction_id bound to this user (prevents receipt replay across accounts)"
+    },
+    "subscription_expires_date": {
+      "type": "string",
+      "description": "ISO date when the current subscription expires (from Apple receipt)"
+    }
+  },
+  "required": [
+    "user_id",
+    "subscription"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "ceo & owner"
+      }
+    },
+    "read": {
+      "data.user_id": "{{user.id}}"
+    },
+    "update": {
+      "user_condition": {
+        "role": "ceo & owner"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "ceo & owner"
+      }
+    }
+  }
+}

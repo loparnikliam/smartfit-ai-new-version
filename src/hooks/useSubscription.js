@@ -1,6 +1,11 @@
 /**
- * useSubscription hook
- * Returns subscription state including free trial support.
+ * useSubscription hook (UI display only).
+ * Reads the client-writable UserProfile.subscription field to decide what the
+ * UI shows. This is NOT a security boundary — a user can self-write this field,
+ * but premium-gated operations are enforced server-side by backend functions
+ * that check the server-only Entitlement entity (the authoritative source of
+ * truth). A self-granted field here will show premium UI but the backend will
+ * reject the actual feature call.
  * States: free | trial | premium | trial_expired
  */
 export function useSubscription(profile) {
