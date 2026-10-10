@@ -215,15 +215,12 @@ export default async function(req) {
     const originalTransactionId = tx.originalTransactionId;
     const isTrial = !!tx.isTrial;
 
-    // Bind the transaction to this user. Reject if already bound to someone else.
-    const existing = await base44.asServiceRole.entities.Entitlement.filter({
-      apple_original_transaction_id: originalTransactionId,
-    });
-    if (existing && existing.length > 0 && existing[0].user_id !== user.id) {
-      return Response.json({ error: 'Receipt already associated with another account' }, { status: 403 });
-    }
-
-    // Upsert the authoritative Entitlement record.
+    // Upsert the authoritative Entitlement record first, then reconcile to
+    // enforce one-transaction-to-one-account binding. The earlier filter-then-
+    // create was race-prone: concurrent requests all saw no existing binding and
+    // each created its own premium entitlement from one purchase. Now we upsert,
+    // then deterministically pick the rightful owner by binding time and revert
+    // any concurrent losers, so a single purchase cannot unlock multiple accounts.
     const userEnts = await base44.asServiceRole.entities.Entitlement.filter({ user_id: user.id });
     const subscription = isTrial ? 'trial' : 'premium';
     const expiresDate = tx.expiresDate > 0 ? new Date(tx.expiresDate).toISOString() : null;
@@ -238,14 +235,47 @@ export default async function(req) {
       updateData.trial_reminder_sent = false;
     }
 
+    let myEntitlement;
     if (userEnts && userEnts.length > 0) {
-      await base44.asServiceRole.entities.Entitlement.update(userEnts[0].id, updateData);
+      myEntitlement = await base44.asServiceRole.entities.Entitlement.update(userEnts[0].id, updateData);
     } else {
-      await base44.asServiceRole.entities.Entitlement.create({
+      myEntitlement = await base44.asServiceRole.entities.Entitlement.create({
         user_id: user.id,
         user_email: user.email,
         ...updateData,
       });
+    }
+
+    // Reconcile the binding: the entitlement that bound this transaction earliest
+    // (by updated_date, then id as a stable tiebreak) is the rightful owner. Any
+    // other account that bound the same transaction (concurrent race losers) is
+    // reverted to free. Both concurrent reconciliations pick the same winner, so
+    // the state converges and only one account keeps premium per transaction.
+    const bound = await base44.asServiceRole.entities.Entitlement.filter({
+      apple_original_transaction_id: originalTransactionId,
+    });
+    if (bound && bound.length > 1) {
+      const rank = (e) => new Date(e.updated_date || e.created_date).getTime();
+      const sorted = [...bound].sort(
+        (a, b) => rank(a) - rank(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+      );
+      const winner = sorted[0];
+      const losers = sorted.slice(1);
+      for (const loser of losers) {
+        await base44.asServiceRole.entities.Entitlement.update(loser.id, {
+          subscription: 'free',
+          apple_original_transaction_id: null,
+          subscription_expires_date: null,
+        });
+        const lp = await base44.asServiceRole.entities.UserProfile.filter({ created_by_id: loser.user_id });
+        if (lp && lp.length > 0) {
+          await base44.asServiceRole.entities.UserProfile.update(lp[0].id, { subscription: 'free' });
+        }
+      }
+      if (winner.user_id !== user.id) {
+        // We are a loser — our entitlement + profile were reverted above.
+        return Response.json({ error: 'Receipt already associated with another account' }, { status: 403 });
+      }
     }
 
     // Keep UserProfile.subscription in sync as a client-readable cache.

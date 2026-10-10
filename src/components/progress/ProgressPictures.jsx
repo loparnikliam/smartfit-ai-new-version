@@ -4,6 +4,7 @@ import { Camera, Sparkles, X, Loader2, RefreshCw, Lock, AlertTriangle, Dumbbell 
 import { useSubscription } from '@/hooks/useSubscription';
 import PaywallModal from '@/components/profile/PaywallModal';
 import { useLanguage } from '@/lib/LanguageContext';
+import PrivateImage from '@/components/common/PrivateImage';
 
 export default function ProgressPictures({ profile }) {
   const { t } = useLanguage();
@@ -37,8 +38,8 @@ export default function ProgressPictures({ profile }) {
     setError(null);
     setGeneratedUrl(null);
     try {
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
-      setUploadedUrl(file_url);
+      const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
+      setUploadedUrl(file_uri);
     } catch (err) {
       setError('Failed to upload image. Please try again.');
     }
@@ -123,7 +124,7 @@ Do NOT change the person's identity. Make it look like a genuine, achievable bef
           >
             <X className="h-5 w-5 text-white" />
           </button>
-          <img
+          <PrivateImage
             src={lightboxUrl}
             alt="Full screen"
             className="max-w-full max-h-full rounded-2xl object-contain"
@@ -178,7 +179,7 @@ Do NOT change the person's identity. Make it look like a genuine, achievable bef
           <div className="grid grid-cols-2 gap-3">
             {/* Original */}
             <div className="relative">
-              <img
+              <PrivateImage
                 src={uploadedUrl}
                 alt="Your photo"
                 className="w-full aspect-square object-cover rounded-2xl cursor-pointer"

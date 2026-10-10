@@ -1,5 +1,6 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.52';
 import { checkOrConsumeQuota } from '../../shared/entitlement.ts';
+import { lookupOpenFoodFacts } from '../../shared/openfoodfacts.ts';
 
 // Looks up a manually-entered barcode via Open Food Facts, falling back to AI.
 // Enforces the manualBarcode freemium quota (2/day free, unlimited premium).
@@ -18,8 +19,11 @@ export default async function(req) {
       return Response.json({ error: 'Daily limit reached', code: 'QUOTA_EXCEEDED' }, { status: 403 });
     }
 
-    const lookup = await base44.asServiceRole.functions.invoke('barcodelookup', { barcode: clean });
-    if (lookup?.data?.found) return Response.json(lookup.data);
+    // Look up OFF directly via the shared helper (the quota is already consumed
+    // above); calling the barcodelookup function would re-run auth + quota and
+    // double-consume the daily limit.
+    const lookup = await lookupOpenFoodFacts(clean);
+    if (lookup?.found) return Response.json(lookup);
 
     const aiResult = await base44.asServiceRole.integrations.Core.InvokeLLM({
       prompt: `Find nutritional info for barcode ${clean}. Provide realistic values per serving. Do NOT return zeros.`,

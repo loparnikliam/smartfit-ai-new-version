@@ -7,6 +7,7 @@ import { format, differenceInDays } from 'date-fns';
 import { displayWeight } from '@/lib/fitness-utils';
 import { useSubscription } from '@/hooks/useSubscription';
 import PaywallModal from '@/components/profile/PaywallModal';
+import PrivateImage from '@/components/common/PrivateImage';
 
 export default function ProgressPhotoLibrary({ profile }) {
   const queryClient = useQueryClient();
@@ -75,8 +76,8 @@ export default function ProgressPhotoLibrary({ profile }) {
     if (!file) return;
     setUploading(true);
     try {
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
-      setPendingUrl(file_url);
+      const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
+      setPendingUrl(file_uri);
       setShowAddForm(true);
     } catch (err) {}
     setUploading(false);
@@ -205,7 +206,7 @@ Keep the EXACT same face, hairstyle, skin tone, clothing style, and background. 
                 className="aspect-square rounded-xl overflow-hidden relative"
                 onClick={() => setLightboxIndex(0)}
               >
-                <img src={startingPhoto.photo_url} className="w-full h-full object-cover" alt="Before" />
+                <PrivateImage src={startingPhoto.photo_url} className="w-full h-full object-cover" alt="Before" />
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent px-1.5 py-1">
                   <p className="text-white text-sm font-bold">Start</p>
                 </div>
@@ -230,7 +231,7 @@ Keep the EXACT same face, hairstyle, skin tone, clothing style, and background. 
                 className="aspect-square rounded-xl overflow-hidden relative"
                 onClick={() => setLightboxIndex(sortedPhotos.length - 1)}
               >
-                <img src={latestPhoto.photo_url} className="w-full h-full object-cover" alt="Now" />
+                <PrivateImage src={latestPhoto.photo_url} className="w-full h-full object-cover" alt="Now" />
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent px-1.5 py-1">
                   <p className="text-white text-sm font-bold">Wk {latestPhoto.week_number}</p>
                 </div>
@@ -344,7 +345,7 @@ Keep the EXACT same face, hairstyle, skin tone, clothing style, and background. 
           <p className="font-semibold text-sm">
             {sortedPhotos.length === 0 ? 'Starting Photo' : `Week ${sortedPhotos.length}`}
           </p>
-          <img src={pendingUrl} alt="Preview" className="w-full max-h-64 object-cover rounded-xl" />
+          <PrivateImage src={pendingUrl} alt="Preview" className="w-full max-h-64 object-cover rounded-xl" />
           <textarea
             value={notes}
             onChange={e => setNotes(e.target.value)}
@@ -380,7 +381,7 @@ Keep the EXACT same face, hairstyle, skin tone, clothing style, and background. 
                 className="relative aspect-square rounded-xl overflow-hidden"
                 onClick={() => setLightboxIndex(index)}
               >
-                <img src={photo.photo_url} alt={`Week ${photo.week_number}`} className="w-full h-full object-cover" />
+                <PrivateImage src={photo.photo_url} alt={`Week ${photo.week_number}`} className="w-full h-full object-cover" />
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent px-2 py-1.5">
                   <p className="text-white text-sm font-bold">
                     {photo.is_starting_photo ? 'Start' : `Wk ${photo.week_number}`}
@@ -418,7 +419,7 @@ Keep the EXACT same face, hairstyle, skin tone, clothing style, and background. 
             </div>
           </div>
           <div className="flex-1 flex items-center justify-center px-4" onClick={e => e.stopPropagation()}>
-            <img src={lightboxPhoto.photo_url} alt="Progress" className="max-w-full max-h-full rounded-2xl object-contain" />
+            <PrivateImage src={lightboxPhoto.photo_url} alt="Progress" className="max-w-full max-h-full rounded-2xl object-contain" />
           </div>
           {lightboxPhoto.notes && (
             <div className="px-5 py-3 flex-shrink-0" onClick={e => e.stopPropagation()}>

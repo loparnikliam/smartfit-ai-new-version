@@ -47,11 +47,18 @@ export async function checkOrConsumeQuota(base44, userId, key, max) {
     return { allowed: true, remaining: Infinity, isPremium: true };
   }
   const today = new Date().toISOString().slice(0, 10);
-  const existing = await base44.asServiceRole.entities.UsageLog.filter({ user_id: userId, key, date: today });
-  const count = (existing || []).length;
-  if (count >= max) {
+  // Insert the usage record first (the consumption), then count the committed
+  // records. If the count exceeds the limit, roll back the record we just
+  // created and deny. This closes the count-then-insert race: concurrent
+  // requests all insert before any count runs, so each sees the true committed
+  // total and self-corrects — the daily limit cannot be bypassed by firing N
+  // parallel requests that each observe count=0.
+  const created = await base44.asServiceRole.entities.UsageLog.create({ user_id: userId, key, date: today });
+  const all = await base44.asServiceRole.entities.UsageLog.filter({ user_id: userId, key, date: today });
+  const count = (all || []).length;
+  if (count > max) {
+    try { await base44.asServiceRole.entities.UsageLog.delete(created.id); } catch {}
     return { allowed: false, remaining: 0, isPremium: false };
   }
-  await base44.asServiceRole.entities.UsageLog.create({ user_id: userId, key, date: today });
-  return { allowed: true, remaining: max - count - 1, isPremium: false };
+  return { allowed: true, remaining: Math.max(max - count, 0), isPremium: false };
 }

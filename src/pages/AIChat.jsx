@@ -109,7 +109,14 @@ export default function AIChat() {
       loadConversations();
     }
 
-    await base44.agents.addMessage(conv, { role: 'user', content: msg });
+    // Route the message through the premium-gated backend function so the
+    // entitlement check is enforced server-side, not just in the client UI.
+    try {
+      await base44.functions.invoke('coachSendMessage', { conversationId: conv.id, message: msg });
+    } catch (err) {
+      setSending(false);
+      return;
+    }
     setSending(false);
 
     // Auto-name new conversations based on first message

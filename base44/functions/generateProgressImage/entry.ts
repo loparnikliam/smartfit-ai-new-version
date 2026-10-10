@@ -16,9 +16,26 @@ export default async function(req) {
     const { prompt, existing_image_urls } = await req.json();
     if (!prompt) return Response.json({ error: 'No prompt provided' }, { status: 400 });
 
+    // existing_image_urls may now be private file_uris (progress photos are
+    // stored privately). Resolve any non-http URIs to short-lived signed URLs so
+    // the image model can read them; public http URLs pass through unchanged.
+    let refImages = Array.isArray(existing_image_urls) ? existing_image_urls.slice() : undefined;
+    if (refImages && refImages.length) {
+      const resolved = await Promise.all(refImages.map(async (u) => {
+        if (!u) return null;
+        if (/^https?:\/\//.test(u)) return u;
+        try {
+          const { signed_url } = await base44.asServiceRole.integrations.Core.CreateFileSignedUrl({ file_uri: u, expires_in: 300 });
+          return signed_url;
+        } catch { return null; }
+      }));
+      refImages = resolved.filter(Boolean);
+      if (refImages.length === 0) refImages = undefined;
+    }
+
     const result = await base44.asServiceRole.integrations.Core.GenerateImage({
       prompt,
-      existing_image_urls: existing_image_urls || undefined,
+      existing_image_urls: refImages || undefined,
     });
 
     return Response.json({ url: result.url });
