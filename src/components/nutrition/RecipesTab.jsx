@@ -6,6 +6,7 @@ import { useLanguage } from '@/lib/LanguageContext';
 import { useQuery } from '@tanstack/react-query';
 import { useFreemiumLimits } from '@/hooks/useFreemiumLimits';
 import PaywallModal from '@/components/profile/PaywallModal';
+import { invokeGated } from '@/lib/api-error';
 
 const SUGGESTIONS = [
   'Scrambled eggs with toast', 'Chicken and rice', 'Tuna pasta',
@@ -85,8 +86,8 @@ export default function RecipesTab() {
     setSearched(true);
     setRecipes([]);
 
-    const resp = await base44.functions.invoke('generateRecipes', { query: q, lang });
-    if (resp.status === 403) { setShowPaywall(true); setLoading(false); setRecipes([]); return; }
+    const resp = await invokeGated(base44, 'generateRecipes', { query: q, lang }, () => setShowPaywall(true));
+    if (!resp) { setLoading(false); setRecipes([]); return; }
     if (resp.data?.error) { setRecipes([]); setLoading(false); return; }
     const result = resp.data;
 

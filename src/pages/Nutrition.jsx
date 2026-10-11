@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import PullToRefresh from '@/components/common/PullToRefresh';
 import { useLanguage } from '@/lib/LanguageContext';
 import { base44 } from '@/api/base44Client';
+import { invokeGated } from '@/lib/api-error';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getToday } from '@/lib/fitness-utils';
 import { Button } from '@/components/ui/button';
@@ -67,8 +68,8 @@ export default function Nutrition() {
     if (!profile) return;
     setGeneratingPlan(true);
 
-    const resp = await base44.functions.invoke('generateMealPlan', { lang });
-    if (resp.status === 403) { setShowPaywall(true); setGeneratingPlan(false); return; }
+    const resp = await invokeGated(base44, 'generateMealPlan', { lang }, () => setShowPaywall(true));
+    if (!resp) { setGeneratingPlan(false); return; }
     if (resp.data?.error) { setGeneratingPlan(false); return; }
     const result = resp.data;
     const sanitizeIngredients = (arr) =>
@@ -87,8 +88,8 @@ export default function Nutrition() {
     if (!profile || !todayPlan) return;
     setRegeneratingMeal(mealType);
 
-    const resp = await base44.functions.invoke('regenerateMeal', { mealType, lang });
-    if (resp.status === 403) { setShowPaywall(true); setRegeneratingMeal(null); return; }
+    const resp = await invokeGated(base44, 'regenerateMeal', { mealType, lang }, () => setShowPaywall(true));
+    if (!resp) { setRegeneratingMeal(null); return; }
     if (resp.data?.error) { setRegeneratingMeal(null); return; }
     const result = resp.data;
     const sanitizeIngredients = (arr) =>
@@ -116,8 +117,8 @@ export default function Nutrition() {
     if (!profile || !todayPlan) return;
     setRegeneratingMeal(mealType);
 
-    const resp = await base44.functions.invoke('customMealRequest', { mealType, userRequest, lang });
-    if (resp.status === 403) { setShowPaywall(true); setRegeneratingMeal(null); return; }
+    const resp = await invokeGated(base44, 'customMealRequest', { mealType, userRequest, lang }, () => setShowPaywall(true));
+    if (!resp) { setRegeneratingMeal(null); return; }
     if (resp.data?.error) { setRegeneratingMeal(null); return; }
     const result = resp.data;
     const sanitizeIngredients2 = (arr) =>

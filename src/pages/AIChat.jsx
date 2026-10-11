@@ -9,6 +9,7 @@ import ReactMarkdown from 'react-markdown';
 import { cn } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
 import PaywallModal from '@/components/profile/PaywallModal';
+import { invokeGated } from '@/lib/api-error';
 import { formatDistanceToNow } from 'date-fns';
 
 export default function AIChat() {
@@ -112,7 +113,8 @@ export default function AIChat() {
     // Route the message through the premium-gated backend function so the
     // entitlement check is enforced server-side, not just in the client UI.
     try {
-      await base44.functions.invoke('coachSendMessage', { conversationId: conv.id, message: msg });
+      const resp = await invokeGated(base44, 'coachSendMessage', { conversationId: conv.id, message: msg }, () => setShowPaywall(true));
+      if (!resp) { setSending(false); return; }
     } catch (err) {
       setSending(false);
       return;

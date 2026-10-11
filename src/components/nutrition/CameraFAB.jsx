@@ -9,6 +9,7 @@ import ActionSheetSelect from '@/components/ui/ActionSheetSelect';
 import PaywallModal from '@/components/profile/PaywallModal';
 import { useLanguage } from '@/lib/LanguageContext';
 import { useFreemiumLimits } from '@/hooks/useFreemiumLimits';
+import { invokeGated } from '@/lib/api-error';
 
 const EXCLUDED_PATHS = ['/profile'];
 
@@ -115,8 +116,8 @@ export default function CameraFAB() {
     setSaved(false);
 
     try {
-      const resp = await base44.functions.invoke('aiBarcodeLookup', { barcode: manualBarcode });
-      if (resp.status === 403) { setShowPaywall(true); return; }
+      const resp = await invokeGated(base44, 'aiBarcodeLookup', { barcode: manualBarcode }, () => setShowPaywall(true));
+      if (!resp) return;
       if (resp.data?.error) { setError('Could not look up barcode. Please try again.'); return; }
       openResult(resp.data);
     } catch (err) {
@@ -140,8 +141,8 @@ export default function CameraFAB() {
     try {
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
       setLoadingMsg('Analyzing nutrition...');
-      const resp = await base44.functions.invoke('analyzeFoodImage', { file_url, preview_url: previewUrl });
-      if (resp.status === 403) { setShowPaywall(true); return; }
+      const resp = await invokeGated(base44, 'analyzeFoodImage', { file_url, preview_url: previewUrl }, () => setShowPaywall(true));
+      if (!resp) return;
       if (resp.data?.error) { setError('Could not analyze image. Please try again.'); return; }
       openResult(resp.data);
     } catch (err) {
@@ -164,8 +165,8 @@ export default function CameraFAB() {
     try {
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
       setLoadingMsg('Reading barcode & fetching data...');
-      const resp = await base44.functions.invoke('analyzeBarcodeImage', { file_url });
-      if (resp.status === 403) { setShowPaywall(true); return; }
+      const resp = await invokeGated(base44, 'analyzeBarcodeImage', { file_url }, () => setShowPaywall(true));
+      if (!resp) return;
       if (resp.data?.error) { setError('Could not read barcode. Please try again or enter manually.'); return; }
       openResult(resp.data);
     } catch (err) {

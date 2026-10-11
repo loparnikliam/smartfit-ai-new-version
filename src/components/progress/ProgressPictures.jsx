@@ -5,6 +5,7 @@ import { useSubscription } from '@/hooks/useSubscription';
 import PaywallModal from '@/components/profile/PaywallModal';
 import { useLanguage } from '@/lib/LanguageContext';
 import PrivateImage from '@/components/common/PrivateImage';
+import { invokeGated } from '@/lib/api-error';
 
 export default function ProgressPictures({ profile }) {
   const { t } = useLanguage();
@@ -77,8 +78,8 @@ The transformation must be realistic and proportional — not extreme or cartoon
 Do NOT change the person's identity. Make it look like a genuine, achievable before/after photo.`
         : `Photo-realistic body transformation image of the same person after ${goalLabel}. Keep exact same face, hair, skin tone, clothing style, and background. Make it realistic and inspiring.`;
 
-      const resp = await base44.functions.invoke('generateProgressImage', { prompt, existing_image_urls: [uploadedUrl] });
-      if (resp.data?.url) setGeneratedUrl(resp.data.url);
+      const resp = await invokeGated(base44, 'generateProgressImage', { prompt, existing_image_urls: [uploadedUrl] }, () => setShowPaywall(true));
+      if (resp?.data?.url) setGeneratedUrl(resp.data.url);
     } catch (err) {
       setError('Could not generate image. Please try again.');
     }
