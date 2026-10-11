@@ -76,12 +76,12 @@ export default function ExerciseDetailModal({ exercise, onClose }) {
       onClick={onClose}
     >
       <div
-        className="bg-background w-full max-w-lg rounded-t-3xl overflow-y-auto"
-        style={{ maxHeight: '92vh' }}
+        className="bg-background w-full max-w-lg rounded-t-3xl flex flex-col max-h-[92vh]"
+        style={{ maxHeight: '92dvh' }}
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-border">
+        <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-border flex-shrink-0">
           <div>
             <h2 className="text-xl font-bold">{exercise.name}</h2>
             <p className="text-sm text-muted-foreground capitalize">
@@ -93,7 +93,10 @@ export default function ExerciseDetailModal({ exercise, onClose }) {
           </button>
         </div>
 
-        <div className="px-5 py-5 space-y-6 pb-10">
+        <div
+          className="flex-1 overflow-y-auto px-5 py-5 space-y-6"
+          style={{ paddingBottom: 'calc(2.5rem + env(safe-area-inset-bottom))', WebkitOverflowScrolling: 'touch' }}
+        >
 
           {/* Video */}
           <div>
