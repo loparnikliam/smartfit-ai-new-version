@@ -95,7 +95,7 @@ export default function ExerciseDetailModal({ exercise, onClose }) {
 
         <div
           className="flex-1 overflow-y-auto px-5 py-5 space-y-6"
-          style={{ paddingBottom: 'calc(2.5rem + env(safe-area-inset-bottom))', WebkitOverflowScrolling: 'touch' }}
+          style={{ paddingBottom: 'calc(5.5rem + env(safe-area-inset-bottom))', WebkitOverflowScrolling: 'touch' }}
         >
 
           {/* Video */}
