@@ -13,6 +13,7 @@ import PaywallModal from '@/components/profile/PaywallModal';
 import TrialBanner from '@/components/profile/TrialBanner';
 import FeedbackModal from '@/components/profile/FeedbackModal';
 import { useSubscription } from '@/hooks/useSubscription';
+import { FEATURES } from '@/lib/features';
 
 export default function Profile() {
   const queryClient = useQueryClient();
@@ -36,6 +37,7 @@ export default function Profile() {
   const { data: supplementLogs = [] } = useQuery({
     queryKey: ['supplementLogs'],
     queryFn: () => base44.entities.SupplementLog.list(),
+    enabled: FEATURES.supplements,
   });
 
   const { data: user } = useQuery({
@@ -226,7 +228,8 @@ export default function Profile() {
           </div>
         )}
 
-        {/* Supplements */}
+        {/* Supplements — hidden until the public release (FEATURES.supplements) */}
+        {FEATURES.supplements && (
         <div>
           <button onClick={() => navigate('/profile/supplements')}
             className="w-full bg-card border border-border rounded-2xl p-4 flex items-center gap-3 text-left">
@@ -240,6 +243,7 @@ export default function Profile() {
             <ChevronRight className="h-4 w-4 text-muted-foreground" />
           </button>
         </div>
+        )}
 
         {/* Subscription / Trial status */}
         {trialActive ? (

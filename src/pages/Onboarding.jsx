@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { ArrowRight, ArrowLeft, Check, Target, Zap, Dumbbell, Activity } from 'lucide-react';
 import { calculateBMR, calculateTDEE } from '@/lib/fitness-utils';
 import { useLanguage } from '@/lib/LanguageContext';
+import { FEATURES } from '@/lib/features';
 
 const dietValues = { 'Standard': 'standard', 'Vegetarian': 'vegetarian', 'Vegan': 'vegan', 'Keto': 'keto', 'Gluten Free': 'standard', 'Lactose Free': 'standard', 'High Protein': 'high_protein' };
 
@@ -557,7 +558,8 @@ export default function Onboarding() {
                     ))}
                   </div>
                 </div>
-                <div>
+                {/* Supplements — hidden until the public release (FEATURES.supplements) */}
+                {FEATURES.supplements && <div>
                   <label className="text-sm font-medium mb-3 block">Supplements <span className="text-muted-foreground font-normal">(optional)</span></label>
                   <div className="flex flex-wrap gap-2">
                     {(showMoreSupplements ? ALL_SUPPLEMENTS : ALL_SUPPLEMENTS.slice(0, 5)).map(s => (
@@ -578,7 +580,7 @@ export default function Onboarding() {
                   {data.supplements.length > 0 && (
                     <p className="text-sm text-muted-foreground mt-2">We'll set up reminders for each supplement on the next step.</p>
                   )}
-                </div>
+                </div>}
                 <div>
                   <label className="text-sm font-medium mb-3 block">Food Allergies <span className="text-muted-foreground font-normal">(optional)</span></label>
                   <div className="flex flex-wrap gap-2 mb-3">
@@ -619,8 +621,8 @@ export default function Onboarding() {
             </div>
           )}
 
-          {/* Step 4: Supplement Details (only if supplements selected) */}
-          {step === 4 && hasSupplements && (
+          {/* Step 4: Supplement Details (only reachable with FEATURES.supplements) */}
+          {FEATURES.supplements && step === 4 && hasSupplements && (
             <div className="flex-1 flex flex-col px-6 pt-16 pb-32">
               <h2 className="text-3xl font-bold mb-1">Supplement Schedule</h2>
               <p className="text-muted-foreground mb-6">Set a reminder time and frequency for each supplement.</p>

@@ -34,7 +34,7 @@ const permissions = [
     icon: Bell,
     title: 'Notifications',
     description:
-      'We use notifications to remind you about workouts, hydration, and supplements.',
+      'We use notifications to remind you about workouts and hydration.',
   },
   {
     icon: Camera,

@@ -13,6 +13,7 @@ import { useSubscription } from '@/hooks/useSubscription';
 import TrialBanner from '@/components/profile/TrialBanner';
 import PaywallModal from '@/components/profile/PaywallModal';
 import PullToRefresh from '@/components/common/PullToRefresh';
+import { FEATURES } from '@/lib/features';
 
 const STEPS = 7127;
 
@@ -254,14 +255,16 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Supplements */}
-        <Link to="/profile" className="bg-card border border-border rounded-2xl p-4 flex items-center justify-between">
-          <div>
-            <p className="font-semibold text-sm">{t.supplements}</p>
-            <p className="text-sm text-muted-foreground mt-0.5">{t.trackSupplements}</p>
-          </div>
-          <ChevronRight className="h-4 w-4 text-muted-foreground" />
-        </Link>
+        {/* Supplements — hidden until the public release (FEATURES.supplements) */}
+        {FEATURES.supplements && (
+          <Link to="/profile" className="bg-card border border-border rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <p className="font-semibold text-sm">{t.supplements}</p>
+              <p className="text-sm text-muted-foreground mt-0.5">{t.trackSupplements}</p>
+            </div>
+            <ChevronRight className="h-4 w-4 text-muted-foreground" />
+          </Link>
+        )}
       </div>
     </PullToRefresh>
   );
