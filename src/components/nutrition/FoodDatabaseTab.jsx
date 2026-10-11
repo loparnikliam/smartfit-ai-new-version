@@ -143,8 +143,8 @@ function FoodItem({ product, userSpecifiedQuantity, t }) {
             ].map(m => (
               <div key={m.label} className={`${m.bg} rounded-xl py-2`}>
                 <p className={`text-base font-bold ${m.color}`}>{m.value}</p>
-                <p className="text-sm text-muted-foreground dark:text-foreground/70">{m.unit}</p>
-                <p className="text-sm font-semibold text-foreground">{t ? (t[m.label.toLowerCase()] || m.label) : m.label}</p>
+                <p className="text-xs text-muted-foreground dark:text-foreground/70">{m.unit}</p>
+                <p className="text-xs font-semibold text-foreground">{t ? (t[m.label.toLowerCase()] || m.label) : m.label}</p>
               </div>
             ))}
           </div>
