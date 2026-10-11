@@ -107,7 +107,7 @@ export default function NutritionRecipeDetail() {
           <button
             onClick={handleLogMeal}
             disabled={logging || logged}
-            className="w-full py-3 rounded-2xl bg-accent text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-70 active:scale-95 transition-transform"
+            className="w-full py-3 rounded-2xl bg-primary text-primary-foreground font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-70 active:scale-95 transition-transform"
           >
             {logging ? <Loader2 className="h-4 w-4 animate-spin" /> : logged ? <CheckCircle2 className="h-4 w-4" /> : null}
             {logged ? '✓ Logged!' : 'LOG FOOD'}
@@ -117,14 +117,14 @@ export default function NutritionRecipeDetail() {
         {/* Macros */}
         <div className="grid grid-cols-4 gap-2 text-center">
           {[
-            { label: 'Calories', value: recipe.calories, unit: 'kcal', color: 'text-accent', bg: 'bg-orange-50' },
-            { label: 'Protein', value: recipe.protein, unit: 'g', color: 'text-red-500', bg: 'bg-red-50' },
-            { label: 'Carbs', value: recipe.carbs, unit: 'g', color: 'text-amber-500', bg: 'bg-amber-50' },
-            { label: 'Fat', value: recipe.fat, unit: 'g', color: 'text-blue-500', bg: 'bg-blue-50' },
+            { label: 'Calories', value: recipe.calories, unit: 'kcal', color: 'text-accent dark:text-orange-400', bg: 'bg-orange-50 dark:bg-orange-500/15 dark:border-orange-500/30' },
+            { label: 'Protein', value: recipe.protein, unit: 'g', color: 'text-red-500 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-500/15 dark:border-red-500/30' },
+            { label: 'Carbs', value: recipe.carbs, unit: 'g', color: 'text-amber-500 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-500/15 dark:border-amber-500/30' },
+            { label: 'Fat', value: recipe.fat, unit: 'g', color: 'text-blue-500 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-500/15 dark:border-blue-500/30' },
           ].map(m => (
-            <div key={m.label} className={`${m.bg} rounded-2xl py-3`}>
+            <div key={m.label} className={`${m.bg} border border-transparent rounded-2xl py-3`}>
               <p className={`text-xl font-bold ${m.color}`}>{m.value}</p>
-              <p className="text-[9px] text-muted-foreground">{m.unit}</p>
+              <p className="text-[9px] text-muted-foreground dark:text-white/50">{m.unit}</p>
               <p className="text-[10px] font-semibold text-foreground">{m.label}</p>
             </div>
           ))}
@@ -152,7 +152,7 @@ export default function NutritionRecipeDetail() {
                       className="flex-1 h-9 px-2 rounded-xl border border-accent text-sm focus:outline-none focus:ring-1 focus:ring-accent bg-background"
                     />
                     <button onClick={() => confirmEdit(i)}
-                      className="w-8 h-8 rounded-xl bg-accent text-white flex items-center justify-center flex-shrink-0">
+                      className="w-8 h-8 rounded-xl bg-primary text-primary-foreground flex items-center justify-center flex-shrink-0">
                       <Check className="h-4 w-4" />
                     </button>
                     <button onClick={() => setEditingIndex(null)}
@@ -177,7 +177,7 @@ export default function NutritionRecipeDetail() {
             <button
               onClick={recalculate}
               disabled={recalculating}
-              className="mt-4 w-full py-3 rounded-xl bg-accent text-white text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-60"
+              className="mt-4 w-full py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-60"
             >
               {recalculating
                 ? <><Loader2 className="h-4 w-4 animate-spin" /> Recalculating...</>
