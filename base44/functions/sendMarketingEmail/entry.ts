@@ -8,34 +8,61 @@ Deno.serve(async (req) => {
     return Response.json({ error: 'Forbidden: Admin only' }, { status: 403 });
   }
 
-  const { subject, body } = await req.json();
+  const { subject, body, dry_run } = await req.json();
+
+  // Profiles with marketing consent. A profile record carries created_by_id
+  // (the owner's user id), NOT an email address, so the recipient address has
+  // to be resolved from the User list.
+  const profiles = await base44.asServiceRole.entities.UserProfile.filter({ email_consent: true });
+  const users = await base44.asServiceRole.entities.User.list();
+  const usersById = new Map(users.map((u) => [u.id, u]));
+
+  const recipients = [];
+  const unresolved = [];
+
+  for (const profile of profiles) {
+    const owner = usersById.get(profile.created_by_id);
+    if (!owner?.email) {
+      unresolved.push(profile.created_by_id || profile.id);
+      continue;
+    }
+    recipients.push({ email: owner.email, name: owner.full_name || '' });
+  }
+
+  // Preview mode: lets the admin page show exactly who will receive the email.
+  if (dry_run) {
+    return Response.json({
+      dry_run: true,
+      sent: 0,
+      recipients,
+      unresolved,
+      total_with_consent: profiles.length,
+    });
+  }
 
   if (!subject || !body) {
     return Response.json({ error: 'subject and body are required' }, { status: 400 });
   }
 
-  // Get all profiles with email consent
-  const profiles = await base44.asServiceRole.entities.UserProfile.filter({ email_consent: true });
-
-  if (!profiles.length) {
-    return Response.json({ sent: 0, message: 'No users with email consent found' });
+  if (!recipients.length) {
+    return Response.json({ sent: 0, failed: unresolved, total_with_consent: profiles.length, message: 'No reachable recipients with email consent' });
   }
 
   let sent = 0;
   const failed = [];
 
-  for (const profile of profiles) {
-    const email = profile.created_by;
-    if (!email) continue;
+  for (const recipient of recipients) {
+    const firstName = recipient.name ? recipient.name.split(' ')[0] : 'there';
     try {
       await base44.asServiceRole.integrations.Core.SendEmail({
-        to: email,
+        to: recipient.email,
+        from_name: 'SmartFit AI',
         subject,
-        body: body.replace('{{name}}', 'there'),
+        body: body.split('{{name}}').join(firstName),
       });
       sent++;
     } catch (e) {
-      failed.push(email);
+      failed.push(recipient.email);
     }
   }
 

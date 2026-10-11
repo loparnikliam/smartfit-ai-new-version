@@ -16,11 +16,15 @@ export default function AdminEmails() {
     queryFn: () => base44.auth.me(),
   });
 
-  const { data: profiles = [], isLoading } = useQuery({
-    queryKey: ['profilesWithConsent'],
-    queryFn: () => base44.entities.UserProfile.filter({ email_consent: true }),
+  // Recipients are resolved server-side (a profile only stores the owner's user
+  // id, so the email address is not readable from the profile record).
+  const { data: recipientData, isLoading } = useQuery({
+    queryKey: ['marketingRecipients'],
+    queryFn: () => base44.functions.invoke('sendMarketingEmail', { dry_run: true }),
     enabled: currentUser?.role === 'ceo & owner',
   });
+  const recipients = recipientData?.data?.recipients || [];
+  const consentCount = recipientData?.data?.total_with_consent ?? recipients.length;
 
   const { data: allProfiles = [] } = useQuery({
     queryKey: ['allProfiles'],
@@ -44,9 +48,14 @@ export default function AdminEmails() {
     if (!subject || !body) return;
     setSending(true);
     setResult(null);
-    const res = await base44.functions.invoke('sendMarketingEmail', { subject, body });
-    setResult(res.data);
-    setSending(false);
+    try {
+      const res = await base44.functions.invoke('sendMarketingEmail', { subject, body });
+      setResult(res.data);
+    } catch (e) {
+      setResult({ error: e?.message || 'Sending failed. Please try again.' });
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -71,7 +80,7 @@ export default function AdminEmails() {
             <Mail className="h-4 w-4 text-accent" />
             <span className="text-xs text-muted-foreground">Email Consent</span>
           </div>
-          <p className="text-3xl font-bold text-accent">{profiles.length}</p>
+          <p className="text-3xl font-bold text-accent">{consentCount}</p>
         </div>
       </div>
 
@@ -79,17 +88,17 @@ export default function AdminEmails() {
       <div className="bg-card border border-border rounded-2xl p-4 mb-6">
         <h2 className="font-semibold text-sm mb-3 flex items-center gap-2">
           <CheckCircle className="h-4 w-4 text-emerald-500" />
-          Users opted in ({profiles.length})
+          Users opted in ({recipients.length})
         </h2>
         {isLoading ? (
           <p className="text-sm text-muted-foreground">Loading...</p>
-        ) : profiles.length === 0 ? (
+        ) : recipients.length === 0 ? (
           <p className="text-sm text-muted-foreground">No users have opted in yet.</p>
         ) : (
           <div className="space-y-2 max-h-48 overflow-y-auto">
-            {profiles.map(p => (
-              <div key={p.id} className="flex items-center justify-between text-sm py-1.5 border-b border-border last:border-0">
-                <span className="text-muted-foreground">{p.created_by}</span>
+            {recipients.map(r => (
+              <div key={r.email} className="flex items-center justify-between text-sm py-1.5 border-b border-border last:border-0">
+                <span className="text-muted-foreground">{r.email}</span>
                 <span className="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">opted in</span>
               </div>
             ))}
@@ -132,11 +141,11 @@ export default function AdminEmails() {
 
         <button
           onClick={handleSend}
-          disabled={sending || !subject || !body || profiles.length === 0}
+          disabled={sending || !subject || !body || recipients.length === 0}
           className="w-full h-12 bg-foreground text-background rounded-xl font-semibold text-sm flex items-center justify-center gap-2 disabled:opacity-40"
         >
           <Send className="h-4 w-4" />
-          {sending ? 'Sending...' : `Send to ${profiles.length} users`}
+          {sending ? 'Sending...' : `Send to ${recipients.length} users`}
         </button>
       </div>
     </div>
