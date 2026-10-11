@@ -136,14 +136,14 @@ function FoodItem({ product, userSpecifiedQuantity, t }) {
           {/* Macros */}
           <div className="grid grid-cols-4 gap-2 text-center">
             {[
-              { label: 'Calories', value: macros.calories, unit: 'kcal', color: 'text-accent', bg: 'bg-orange-50' },
-              { label: 'Protein', value: macros.protein, unit: 'g', color: 'text-red-500', bg: 'bg-red-50' },
-              { label: 'Carbs', value: macros.carbs, unit: 'g', color: 'text-amber-500', bg: 'bg-amber-50' },
-              { label: 'Fat', value: macros.fat, unit: 'g', color: 'text-blue-500', bg: 'bg-blue-50' },
+              { label: 'Calories', value: macros.calories, unit: 'kcal', color: 'text-accent dark:text-orange-400', bg: 'bg-orange-50 dark:bg-orange-500/15' },
+              { label: 'Protein', value: macros.protein, unit: 'g', color: 'text-red-500 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-500/15' },
+              { label: 'Carbs', value: macros.carbs, unit: 'g', color: 'text-amber-500 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-500/15' },
+              { label: 'Fat', value: macros.fat, unit: 'g', color: 'text-blue-500 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-500/15' },
             ].map(m => (
               <div key={m.label} className={`${m.bg} rounded-xl py-2`}>
                 <p className={`text-base font-bold ${m.color}`}>{m.value}</p>
-                <p className="text-sm text-muted-foreground">{m.unit}</p>
+                <p className="text-sm text-muted-foreground dark:text-foreground/70">{m.unit}</p>
                 <p className="text-sm font-semibold text-foreground">{t ? (t[m.label.toLowerCase()] || m.label) : m.label}</p>
               </div>
             ))}
@@ -156,7 +156,7 @@ function FoodItem({ product, userSpecifiedQuantity, t }) {
                 key={mt.value}
                 onClick={() => setMealType(mt.value)}
                 className={`flex-1 py-1.5 rounded-xl text-sm font-medium transition-all ${
-                  mealType === mt.value ? 'bg-foreground text-background' : 'bg-muted text-muted-foreground'
+                  mealType === mt.value ? 'bg-foreground text-background' : 'bg-muted text-foreground/80'
                 }`}
               >
                 {mt.label}
@@ -168,7 +168,7 @@ function FoodItem({ product, userSpecifiedQuantity, t }) {
           <button
             onClick={handleLog}
             disabled={logging || logged}
-            className="w-full py-3 rounded-2xl bg-accent text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-70 active:scale-95 transition-transform"
+            className="w-full py-3 rounded-2xl bg-accent text-accent-foreground font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-70 active:scale-95 transition-transform"
           >
             {logging ? <Loader2 className="h-4 w-4 animate-spin" /> : logged ? <CheckCircle2 className="h-4 w-4" /> : null}
             {logged ? `✓ ${t?.logged || 'Logged!'}` : (t?.logFood || 'LOG FOOD')}

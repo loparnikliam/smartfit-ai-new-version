@@ -145,14 +145,14 @@ export default function RecipeDetail({ recipe: initialRecipe, imagePromise, onBa
         {/* Macros */}
         <div className="grid grid-cols-4 gap-2 text-center">
           {[
-            { label: 'Calories', value: recipe.calories, unit: 'kcal', color: 'text-accent', bg: 'bg-orange-50' },
-            { label: 'Protein', value: recipe.protein, unit: 'g', color: 'text-red-500', bg: 'bg-red-50' },
-            { label: 'Carbs', value: recipe.carbs, unit: 'g', color: 'text-amber-500', bg: 'bg-amber-50' },
-            { label: 'Fat', value: recipe.fat, unit: 'g', color: 'text-blue-500', bg: 'bg-blue-50' },
+            { label: 'Calories', value: recipe.calories, unit: 'kcal', color: 'text-accent dark:text-orange-400', bg: 'bg-orange-50 dark:bg-orange-500/15' },
+            { label: 'Protein', value: recipe.protein, unit: 'g', color: 'text-red-500 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-500/15' },
+            { label: 'Carbs', value: recipe.carbs, unit: 'g', color: 'text-amber-500 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-500/15' },
+            { label: 'Fat', value: recipe.fat, unit: 'g', color: 'text-blue-500 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-500/15' },
           ].map(m => (
             <div key={m.label} className={`${m.bg} rounded-2xl py-3`}>
               <p className={`text-xl font-bold ${m.color}`}>{m.value}</p>
-              <p className="text-[9px] text-muted-foreground">{m.unit}</p>
+              <p className="text-[9px] text-muted-foreground dark:text-foreground/70">{m.unit}</p>
               <p className="text-[10px] font-semibold text-foreground">{m.label}</p>
             </div>
           ))}

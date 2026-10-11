@@ -373,15 +373,15 @@ export default function CameraFAB() {
 
                 <div className="grid grid-cols-4 gap-2 text-center mb-4">
                   {[
-                    { label: t.caloriesLabel || 'Calories', value: result.calories || 0, unit: 'kcal', color: 'text-orange-500', bg: 'bg-orange-50' },
-                    { label: t.protein || 'Protein', value: result.protein || 0, unit: 'g', color: 'text-red-500', bg: 'bg-red-50' },
-                    { label: t.carbsLabel || 'Carbs', value: result.carbs || 0, unit: 'g', color: 'text-amber-500', bg: 'bg-amber-50' },
-                    { label: t.fatLabel || 'Fat', value: result.fat || 0, unit: 'g', color: 'text-blue-500', bg: 'bg-blue-50' },
+                    { label: t.caloriesLabel || 'Calories', value: result.calories || 0, unit: 'kcal', color: 'text-orange-500 dark:text-orange-400', bg: 'bg-orange-50 dark:bg-orange-500/15' },
+                    { label: t.protein || 'Protein', value: result.protein || 0, unit: 'g', color: 'text-red-500 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-500/15' },
+                    { label: t.carbsLabel || 'Carbs', value: result.carbs || 0, unit: 'g', color: 'text-amber-500 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-500/15' },
+                    { label: t.fatLabel || 'Fat', value: result.fat || 0, unit: 'g', color: 'text-blue-500 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-500/15' },
                   ].map(({ label, value, unit, color, bg }) => (
                     <div key={label} className={`${bg} rounded-2xl py-3 px-1`}>
                       <p className={`text-xl font-bold ${color}`}>{Math.round((value || 0) * 10) / 10}</p>
-                      <p className="text-[10px] text-gray-400">{unit}</p>
-                      <p className="text-[10px] font-semibold text-gray-600">{label}</p>
+                      <p className="text-[10px] text-muted-foreground dark:text-foreground/70">{unit}</p>
+                      <p className="text-[10px] font-semibold text-foreground">{label}</p>
                     </div>
                   ))}
                 </div>
